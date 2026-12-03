@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Penghasil Limbah B3 Binaan DLH Kabupaten Bungo</title>
+    <title>Pelaporan Limbah B3 & Pengelolaan Sampah Binaan DLH Kabupaten Bungo</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Supabase JS SDK (Database & Storage Cloud) -->
@@ -26,7 +26,6 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -167,23 +166,28 @@
                         Pelaporan Limbah B3 & Pengelolaan Sampah Binaan DLH Kab. Bungo
                     </h1>
                     <p class="text-xs sm:text-sm text-emerald-200/90 mt-0.5">
-                        Dinas Lingkungan Hidup Kabupaten Bungo Bidang Pengelolaan Sampah dan Limbah B3
+                        Dinas Lingkungan Hidup Kabupaten Bungo • Bidang Pengelolaan Sampah dan Limbah B3
                     </p>
                 </div>
             </div>
 
-            <!-- Status / Tanggal Sistem & Tombol Tes Koneksi -->
+            <!-- Status / Tanggal Sistem & Tombol Koneksi Supabase -->
             <div class="flex flex-col items-center md:items-end gap-1.5 shrink-0">
                 <div class="flex items-center gap-3 bg-emerald-950/60 border border-emerald-700/60 px-4 py-2 rounded-xl text-xs">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="connDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
                     <div>
-                        <p class="text-emerald-300 font-medium">Sistem Aktif</p>
+                        <p id="connStatusLabel" class="text-emerald-300 font-medium">Sistem Aktif • Siap Uji Server</p>
                         <p id="headerDate" class="text-white font-semibold">-</p>
                     </div>
                 </div>
-                <button type="button" onclick="testSupabaseConnection()" id="testConnBtn" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-semibold transition-all cursor-pointer">
-                    <span>🔌 Tes Koneksi Supabase</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="openQuickSupabaseModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-white text-[11px] font-semibold transition-all cursor-pointer">
+                        <span>🔑 Atur Koneksi Supabase</span>
+                    </button>
+                    <button type="button" onclick="testSupabaseConnection()" id="testConnBtn" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-semibold transition-all cursor-pointer">
+                        <span>🔌 Tes Koneksi</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -211,7 +215,7 @@
             </div>
         </div>
 
-        <!-- ==================== TAB 1: FORMULIR PELAPORAN ==================== -->
+        <!-- ==================== TAB 1: FORMULIR PELAPORAN LIMBAH B3 ==================== -->
         <section id="formSection">
             <form id="limbahForm" onsubmit="handleFormSubmit(event)" class="space-y-6">
 
@@ -239,7 +243,7 @@
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 outline-none transition-all text-sm font-semibold">
                             <datalist id="registeredCompanyDatalist"></datalist>
                             <p class="text-[11px] text-slate-500 mt-1">
-                                💡 Pilih nama perusahaan dari daftar saran (jika sudah pernah melapor) agar <strong>riwayat stok TPS &amp; Logbook</strong> ditarik otomatis.
+                                💡 Pilih atau ketik nama perusahaan Anda. Setiap pencatatan per tanggal dihasilkan akan otomatis terhimpun ke <strong>Logbook Stok TPS perusahaan ini</strong>.
                             </p>
                         </div>
 
@@ -306,59 +310,70 @@
                     </div>
                 </div>
 
-                <!-- PEMILIH JENIS AKTIVITAS PELAPORAN -->
+                <!-- PEMILIH TAHAPAN PELAPORAN (PENYIMPANAN PER TANGGAL vs PELAPORAN PENGIRIMAN AKHIR) -->
                 <div class="bg-emerald-950 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-emerald-800 space-y-3">
-                    <div class="flex items-center gap-2.5">
-                        <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-emerald-950 font-extrabold text-xs">LANGKAH PENTING</span>
-                        <h2 class="text-sm sm:text-base font-extrabold">Pilih Jenis Aktivitas Pelaporan Limbah B3 Hari Ini:</h2>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-emerald-950 font-extrabold text-xs">ALUR PENCATATAN TPS</span>
+                            <h2 class="text-sm sm:text-base font-extrabold">Pilih Tahapan Pelaporan Limbah B3:</h2>
+                        </div>
+                        <span id="sessionBatchCounterBadge" class="px-3 py-1 rounded-full bg-emerald-800 border border-emerald-600 text-emerald-100 text-xs font-bold">
+                            📦 Catatan Tersimpan Sesi Ini: 0 entri
+                        </span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border-2 border-transparent has-[:checked]:border-amber-400 has-[:checked]:bg-emerald-900 cursor-pointer transition-all">
                             <input type="radio" name="lb3ActivityMode" value="masuk_only" checked onchange="setLb3ActivityMode(this.value)" class="mt-1 w-4 h-4 text-amber-400">
                             <div>
-                                <span class="block text-xs sm:text-sm font-extrabold text-white">1. Hanya Limbah Masuk TPS</span>
-                                <span class="block text-[11px] text-emerald-200 mt-0.5">Mencatat limbah B3 baru yang masuk ke penyimpanan TPS (Bagian 3 Wajib).</span>
+                                <span class="block text-xs sm:text-sm font-extrabold text-white">1. Catat Penyimpanan (Per Tanggal Dihasilkan)</span>
+                                <span class="block text-[11px] text-emerald-200 mt-0.5">Input limbah B3 masuk TPS per tanggal dihasilkan &amp; simpan otomatis ke stok TPS (bisa tambah beberapa tanggal).</span>
                             </div>
                         </label>
 
                         <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border-2 border-transparent has-[:checked]:border-amber-400 has-[:checked]:bg-emerald-900 cursor-pointer transition-all">
                             <input type="radio" name="lb3ActivityMode" value="keluar_only" onchange="setLb3ActivityMode(this.value)" class="mt-1 w-4 h-4 text-amber-400">
                             <div>
-                                <span class="block text-xs sm:text-sm font-extrabold text-white">2. Hanya Penyerahan / Keluar TPS</span>
-                                <span class="block text-[11px] text-emerald-200 mt-0.5">Mengeluarkan stok limbah dari TPS ke pihak berizin (Bagian 3 Opsional).</span>
+                                <span class="block text-xs sm:text-sm font-extrabold text-white">2. Laporan Pengiriman / Penyerahan Akhir</span>
+                                <span class="block text-[11px] text-emerald-200 mt-0.5">Dilakukan setelah seluruh penyimpanan dicatat, untuk melaporkan pengiriman ke pihak berizin &amp; cetak laporan akhir.</span>
                             </div>
                         </label>
 
                         <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border-2 border-transparent has-[:checked]:border-amber-400 has-[:checked]:bg-emerald-900 cursor-pointer transition-all">
                             <input type="radio" name="lb3ActivityMode" value="both" onchange="setLb3ActivityMode(this.value)" class="mt-1 w-4 h-4 text-amber-400">
                             <div>
-                                <span class="block text-xs sm:text-sm font-extrabold text-white">3. Masuk TPS &amp; Penyerahan Sekaligus</span>
-                                <span class="block text-[11px] text-emerald-200 mt-0.5">Mencatat limbah masuk sekaligus penyerahan ke pihak berizin.</span>
+                                <span class="block text-xs sm:text-sm font-extrabold text-white">3. Catat Masuk TPS &amp; Pengiriman Sekaligus</span>
+                                <span class="block text-[11px] text-emerald-200 mt-0.5">Mencatat limbah masuk per tanggal sekaligus melaporkan pengiriman ke pihak berizin.</span>
                             </div>
                         </label>
                     </div>
                 </div>
 
-                <!-- BAGIAN 3: RINCIAN DATA LIMBAH B3 DIHASILKAN -->
+                <!-- BAGIAN 3: RINCIAN DATA LIMBAH B3 DIHASILKAN (MULTI-TANGGAL / PENAMBAHAN OTOMATIS) -->
                 <div id="bagian3Card" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden transition-all">
                     <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-lg bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shrink-0">3</span>
                             <div>
-                                <h2 class="text-base sm:text-lg font-bold text-slate-800">Rincian Data Limbah B3 Masuk TPS</h2>
-                                <p class="text-xs text-slate-500">Mengacu pada Lampiran IX PP Republik Indonesia Nomor 22 Tahun 2021</p>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-800">Rincian Penyimpanan Limbah B3 Masuk TPS (Per Tanggal Dihasilkan)</h2>
+                                <p class="text-xs text-slate-500">Dapat menambahkan beberapa tanggal dihasilkan sekaligus atau menyimpan satu per satu ke stok TPS</p>
                             </div>
                         </div>
-                        <span id="bagian3StatusBadge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">
-                            WAJIB DIISI
-                        </span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="addLimbahMasukEntryRow()"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-xs cursor-pointer">
+                                <span>+ Tambah Baris Tanggal Dihasilkan</span>
+                            </button>
+                            <span id="bagian3StatusBadge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">
+                                WAJIB DIISI
+                            </span>
+                        </div>
                     </div>
 
                     <div class="p-6 space-y-5">
                         <!-- Referensi Cepat Lampiran IX PP 22/2021 -->
                         <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
                             <label for="presetLimbahSelect" class="block text-xs font-bold text-emerald-950 mb-1.5">
-                                📋 Referensi Cepat Lampiran IX PP No. 22 Tahun 2021 (Opsional — Isi Otomatis Kode, Jenis &amp; Sumber)
+                                📋 Referensi Cepat Lampiran IX PP No. 22 Tahun 2021 (Isi Otomatis Kode, Jenis &amp; Sumber pada Baris Terakhir)
                             </label>
                             <select id="presetLimbahSelect" onchange="applyLimbahPreset(this.value)"
                                 class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-emerald-300 focus:border-emerald-600 outline-none text-xs sm:text-sm font-semibold text-slate-800">
@@ -376,58 +391,13 @@
                             </select>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <div>
-                                <label for="kodeLimbah" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Kode Limbah B3 (Lampiran IX PP 22/2021) <span id="kodeLimbahReqMark" class="text-rose-600">*</span>
-                                </label>
-                                <input type="text" id="kodeLimbah" name="kodeLimbah" required placeholder="Contoh: B105d / A102d / A337-1"
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 outline-none text-sm font-mono uppercase">
-                            </div>
+                        <!-- Container Baris Input Multi-Tanggal Dihasilkan -->
+                        <div id="limbahMasukEntriesContainer" class="space-y-4"></div>
 
-                            <div>
-                                <label for="jenisLimbah" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Jenis / Uraian Limbah B3 <span id="jenisLimbahReqMark" class="text-rose-600">*</span>
-                                </label>
-                                <input type="text" id="jenisLimbah" name="jenisLimbah" required placeholder="Contoh: Minyak Pelumas Bekas / Aki Bekas"
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 outline-none text-sm">
-                            </div>
-
-                            <div class="md:col-span-2">
-                                <label for="sumberLimbah" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Sumber Limbah B3 (Unit / Ruang Kegiatan Penghasil) <span id="sumberLimbahReqMark" class="text-rose-600">*</span>
-                                </label>
-                                <input type="text" id="sumberLimbah" name="sumberLimbah" required placeholder="Contoh: Bengkel / Genset / Ruang Operasi / Proses Produksi"
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 outline-none text-sm">
-                            </div>
-
-                            <div>
-                                <label for="tanggalDihasilkan" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Tanggal Limbah B3 Masuk TPS <span id="tanggalDihasilkanReqMark" class="text-rose-600">*</span>
-                                </label>
-                                <input type="date" id="tanggalDihasilkan" name="tanggalDihasilkan" required
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 outline-none text-sm">
-                            </div>
-
-                            <div>
-                                <label for="beratLimbah" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Berat / Jumlah Limbah B3 Masuk <span id="beratLimbahReqMark" class="text-rose-600">*</span>
-                                </label>
-                                <div class="flex">
-                                    <input type="number" step="0.0001" min="0.0001" id="beratLimbah" name="beratLimbah" required placeholder="Contoh: 125.5"
-                                        class="w-full px-4 py-2.5 rounded-l-xl border border-r-0 border-slate-300 focus:border-emerald-600 outline-none text-sm font-bold">
-                                    <select id="satuanBerat" name="satuanBerat"
-                                        class="px-3.5 py-2.5 rounded-r-xl border border-slate-300 bg-slate-100 text-sm font-bold text-slate-800 outline-none">
-                                        <option value="Kg" selected>Kg</option>
-                                        <option value="Ton">Ton (× 1.000 Kg)</option>
-                                        <option value="Liter">Liter (× 0,9 Kg)</option>
-                                        <option value="Drum">Drum (200 L ≈ 180 Kg)</option>
-                                    </select>
-                                </div>
-                                <p id="beratMasukKgPreview" class="text-[11px] font-bold text-emerald-800 mt-1">
-                                    ⚖️ Setara di Logbook: 0.00 Kg
-                                </p>
-                            </div>
+                        <!-- Ringkasan Total Input Sesi Bagian 3 -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-slate-100 border border-slate-300 text-xs">
+                            <span class="font-bold text-slate-700">Total Limbah B3 Masuk TPS yang Sedang Diinput (<span id="masukRowCountLabel">1</span> tanggal dihasilkan):</span>
+                            <span id="totalMasukBatchKgDisplay" class="font-extrabold text-emerald-900 text-sm">0.00 Kg</span>
                         </div>
                     </div>
                 </div>
@@ -437,8 +407,8 @@
                     <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center gap-3">
                         <span class="w-8 h-8 rounded-lg bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shrink-0">4</span>
                         <div>
-                            <h2 class="text-base sm:text-lg font-bold text-slate-800">Status Penyerahan & Pihak Lanjutan Berizin</h2>
-                            <p class="text-xs text-slate-500">Pilih status penyimpanan di TPS atau penyerahan kepada pihak pengelola lanjutan (Pengangkut/Pengumpul/Pemanfaat/Pengolah/Penimbun)</p>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800">Status Penyimpanan TPS & Pelaporan Pengiriman ke Pihak Berizin</h2>
+                            <p class="text-xs text-slate-500">Simpan ke stok TPS terlebih dahulu, atau laporkan pengiriman setelah seluruh data penyimpanan selesai diinput</p>
                         </div>
                     </div>
 
@@ -448,16 +418,16 @@
                             <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/40 cursor-pointer transition-all">
                                 <input type="radio" name="statusPenyerahan" value="Disimpan di TPS Limbah B3 (Belum Diserahkan)" checked onchange="togglePenyerahanFields()" class="mt-1 w-4 h-4 text-amber-600">
                                 <div>
-                                    <span class="block text-sm font-bold text-slate-800">Disimpan di TPS Limbah B3</span>
-                                    <span class="block text-xs text-slate-500 mt-0.5">Belum ada pengeluaran/penyerahan limbah B3 ke pihak lain (seluruhnya disimpan di TPS)</span>
+                                    <span class="block text-sm font-bold text-slate-800">Disimpan di TPS Limbah B3 (Akumulasi Stok TPS)</span>
+                                    <span class="block text-xs text-slate-500 mt-0.5">Otomatis tersimpan ke stok TPS perusahaan. Anda dapat terus menambah tanggal dihasilkan berikutnya sebelum melaporkan pengiriman.</span>
                                 </div>
                             </label>
 
                             <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 cursor-pointer transition-all">
                                 <input type="radio" name="statusPenyerahan" value="Sudah Diserahkan ke Pihak Berizin" onchange="togglePenyerahanFields()" class="mt-1 w-4 h-4 text-emerald-700">
                                 <div>
-                                    <span class="block text-sm font-bold text-slate-800">Ada Penyerahan Limbah B3 ke Pihak Berizin</span>
-                                    <span class="block text-xs text-slate-500 mt-0.5">Isi jenis limbah, tanggal keluar, jumlah berat diserahkan, nomor Festronik, &amp; legalitas pihak lanjutan</span>
+                                    <span class="block text-sm font-bold text-slate-800">Laporkan Pengiriman / Penyerahan ke Pihak Berizin</span>
+                                    <span class="block text-xs text-slate-500 mt-0.5">Pilih setelah seluruh data masuk TPS tercatat, lalu isi rincian pengiriman, nomor Festronik, &amp; legalitas pihak lanjutan.</span>
                                 </div>
                             </label>
                         </div>
@@ -472,7 +442,7 @@
                                 <!-- Pilihan Cepat Jenis Limbah B3 & Kode Otomatis untuk Penyerahan -->
                                 <div class="p-3 rounded-xl bg-white border border-emerald-300 space-y-2">
                                     <label for="presetLimbahDiserahkanSelect" class="block text-xs font-bold text-emerald-950">
-                                        📋 Pilih Jenis Limbah B3 Diserahkan (Klik untuk Isi Otomatis Jenis &amp; Kode Limbah B3)
+                                        📋 Pilih Jenis Limbah B3 Diserahkan (Klik Chip Stok TPS di Bawah atau Pilih Daftar Jenis)
                                     </label>
                                     <select id="presetLimbahDiserahkanSelect" onchange="applyLimbahDiserahkanPreset(this.value)"
                                         class="w-full px-3.5 py-2 rounded-lg bg-emerald-50/50 border border-emerald-300 focus:border-emerald-600 outline-none text-xs sm:text-sm font-semibold text-slate-800">
@@ -642,8 +612,8 @@
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-lg bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shrink-0">6</span>
                             <div>
-                                <h2 class="text-base sm:text-lg font-bold text-slate-800">Lembar Logbook Pengelolaan Limbah B3 &amp; Ketaatan Waktu Penyimpanan</h2>
-                                <p class="text-xs text-slate-500">Pencatatan otomatis masuk &amp; keluar TPS Limbah B3 beserta rumus batas maksimal penyimpanan dan ketaatan (PP No. 22 Tahun 2021)</p>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-800">Akumulasi Logbook Stok TPS &amp; Ketaatan Waktu Penyimpanan</h2>
+                                <p class="text-xs text-slate-500">Menghimpun seluruh data masuk per tanggal dihasilkan serta pengeluaran TPS perusahaan secara real-time</p>
                             </div>
                         </div>
                         <button type="button" onclick="syncLb3HistoryForCompany()"
@@ -668,10 +638,9 @@
                             </div>
 
                             <div class="p-3 rounded-xl border border-slate-300 bg-slate-50 text-[11px] text-slate-700 space-y-0.5">
-                                <p class="font-bold text-slate-900">Rumus Otomatis Lembar Logbook TPS:</p>
-                                <p>• <strong>Kolom (G) Maksimal Simpan</strong> = Tanggal Masuk (D) + Batas Hari Simpan</p>
-                                <p>• <strong>Kolom (L) Sisa di TPS (kg)</strong> = Jumlah Masuk (F) − Jumlah Keluar (I)</p>
-                                <p>• <strong>Kolom (M) Ketaatan</strong> = Evaluasi otomatis tanggal keluar / hari ini terhadap (G)</p>
+                                <p class="font-bold text-slate-900">Alur Penyimpanan &amp; Laporan Pengiriman:</p>
+                                <p>• <strong>Tahap 1 (Penyimpanan):</strong> Input per tanggal dihasilkan dan klik <em>"Simpan ke Stok TPS &amp; Tambah Lagi"</em> — otomatis terakumulasi di Logbook.</p>
+                                <p>• <strong>Tahap 2 (Laporan Pengiriman Akhir):</strong> Setelah seluruh data selesai dimasukkan, laporkan pengiriman atau klik <em>"Selesai &amp; Cetak Laporan Keseluruhan"</em>.</p>
                             </div>
                         </div>
 
@@ -737,25 +706,36 @@
                     </div>
                 </div>
 
-                <!-- PERNYATAAN & TOMBOL SUBMIT -->
-                <div class="bg-emerald-950 text-white rounded-2xl p-6 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <label class="flex items-start gap-3 cursor-pointer max-w-2xl">
+                <!-- PERNYATAAN & TOMBOL AKSI (SIMPAN STOK BERKALA ATAU LAPORAN PENGIRIMAN AKHIR) -->
+                <div class="bg-emerald-950 text-white rounded-2xl p-6 shadow-md space-y-4">
+                    <label class="flex items-start gap-3 cursor-pointer">
                         <input type="checkbox" id="pernyataanCheck" required class="mt-1 w-4 h-4 rounded text-amber-500 focus:ring-amber-400">
                         <span class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
                             Saya menyatakan bahwa seluruh data dan dokumen perizinan yang dilaporkan adalah benar, sah, dan sesuai dengan kondisi pengelolaan Limbah B3 di lapangan untuk disampaikan kepada <strong>Dinas Lingkungan Hidup Kabupaten Bungo</strong>.
                         </span>
                     </label>
 
-                    <div class="flex items-center gap-3 w-full md:w-auto justify-end shrink-0">
-                        <button type="button" onclick="resetFullForm()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 text-sm font-semibold transition-all cursor-pointer">
-                            Reset
-                        </button>
-                        <button type="submit" id="submitFormBtn" class="px-7 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition-all cursor-pointer flex items-center gap-2">
-                            <span>Kirim ke Database & Pratinjau</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                            </svg>
-                        </button>
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-emerald-800/80">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="resetFullForm()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                                Reset Form
+                            </button>
+                            <button type="button" onclick="openFinalCompanySummaryReport()" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-600 border border-teal-400/40 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                                📄 Lihat &amp; Cetak Laporan Keseluruhan
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" id="saveAndAddMoreBtn" onclick="handleSaveAndAddMore(event)" class="px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/50 text-white font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all cursor-pointer flex items-center gap-2">
+                                <span>➕ Simpan ke Stok TPS &amp; Tambah Tanggal Lain</span>
+                            </button>
+                            <button type="submit" id="submitFormBtn" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition-all cursor-pointer flex items-center gap-2">
+                                <span>✅ Selesai &amp; Kirim Laporan Keseluruhan</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -1275,35 +1255,11 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="toggleSupabaseConfigBox()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer">
+                        <button type="button" onclick="openQuickSupabaseModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer">
                             ⚙️ Pengaturan Server Supabase
                         </button>
                         <button type="button" id="adminLogoutBtn" onclick="lockAdminPanel()" class="hidden px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
                             🔒 Kunci Akses Admin
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Panel Konfigurasi URL & Anon Key Supabase (Opsional jika URL berubah / di-restore) -->
-                <div id="supabaseConfigBox" class="hidden bg-slate-50 border-b border-slate-200 p-5 space-y-3 text-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="font-extrabold text-slate-800 uppercase">⚙️ Konfigurasi Koneksi Database Supabase</span>
-                        <button type="button" onclick="resetSupabaseConfigToDefault()" class="text-rose-600 hover:underline font-semibold cursor-pointer">Reset Default</button>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Supabase Project URL</label>
-                            <input type="text" id="cfg_supabaseUrl" placeholder="https://xxxxx.supabase.co" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-xs">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Supabase Anon / Public Key</label>
-                            <input type="text" id="cfg_supabaseKey" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-xs">
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 pt-1">
-                        <p class="text-[11px] text-slate-500">Pastikan proyek Supabase Anda dalam status <strong>Active</strong> (tidak <em>Paused</em>) di dasbor Supabase.</p>
-                        <button type="button" onclick="saveSupabaseConfig()" class="px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-bold cursor-pointer">
-                            Simpan &amp; Uji Koneksi
                         </button>
                     </div>
                 </div>
@@ -1326,7 +1282,7 @@
                 <div id="adminDashboardContent" class="hidden p-6 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50/70 border border-emerald-200 p-4 rounded-xl">
                         <div class="text-xs text-emerald-900">
-                            <span class="font-bold">✅ Mode Petugas DLH Aktif:</span> Anda dapat menyegarkan data server dan mengunduh rekap Excel per perusahaan.
+                            <span class="font-bold">✅ Mode Petugas DLH Aktif:</span> Tabel target Supabase: <code id="activeTableBadge" class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-emerald-300">laporan_limbah_b3</code>
                         </div>
                         <div class="flex flex-wrap items-center gap-2.5">
                             <button type="button" onclick="loadReportsFromSupabase()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-sm transition-all cursor-pointer">
@@ -1341,12 +1297,11 @@
                         </div>
                     </div>
 
-                    <!-- Banner Info Koneksi Jaringan (Muncul jika fetch ke Supabase terblokir/offline) -->
+                    <!-- Banner Info Koneksi Jaringan / Error Tabel Supabase -->
                     <div id="networkFallbackNotice" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5">
-                        <p class="font-extrabold">⚠️ Koneksi ke Server Supabase Tidak Dapat Dijangkau dari Jendela Pratinjau Ini</p>
-                        <p class="leading-relaxed">
-                            Browser memblokir permintaan jaringan eksternal (<code>NetworkError</code>) atau proyek Supabase sedang dijeda (<em>Paused</em>).
-                            <strong>Solusi:</strong> (1) Buka file HTML ini secara langsung di tab browser baru atau melalui GitHub Pages/hosting Anda, dan (2) Pastikan proyek Supabase Anda berstatus <strong>Active</strong> di dasbor Supabase. Data sementara dari perangkat ini tetap ditampilkan di bawah.
+                        <p class="font-extrabold">⚠️ Keterangan Sinkronisasi Tabel Supabase (<span id="noticeTableName">laporan_limbah_b3</span>)</p>
+                        <p id="networkFallbackDetailText" class="leading-relaxed">
+                            Browser memblokir permintaan jaringan eksternal atau kebijakan RLS / nama kolom tabel Supabase belum sesuai. Data sementara dari perangkat ini tetap ditampilkan di bawah.
                         </p>
                     </div>
 
@@ -1397,6 +1352,53 @@
         </section>
 
     </main>
+
+    <!-- ==================== MODAL PENGATURAN KONEKSI SUPABASE ==================== -->
+    <div id="supabaseSetupModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <span class="text-sm font-extrabold">🔑 Pengaturan Koneksi Database &amp; Storage Supabase</span>
+                <button type="button" onclick="closeQuickSupabaseModal()" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">Tutup</button>
+            </div>
+            <div class="p-6 space-y-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 space-y-1">
+                    <p class="font-bold">Petunjuk Singkat Pengisian:</p>
+                    <p>1. Buka Dasbor Supabase Anda → <strong>Project Settings (ikon gerigi) → API / Data API</strong>.</p>
+                    <p>2. Salin <strong>Project URL</strong> dan kunci <strong><code>anon</code> <code>public</code></strong>, lalu tempel di bawah ini.</p>
+                    <p>3. Pastikan nama tabel sama persis dengan yang ada di <strong>Table Editor</strong> Supabase (misalnya: <code>laporan_limbah_b3</code>).</p>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">1. Supabase Project URL</label>
+                        <input type="text" id="modal_supabaseUrl" placeholder="https://imvhmmntunuvfuetzeks.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">2. Supabase Anon / Public Key</label>
+                        <textarea id="modal_supabaseKey" rows="3" placeholder="Tempel kunci anon public yang diawali eyJhbGciOiJIUzI1NiIs..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-xs"></textarea>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">3. Nama Tabel Limbah B3 di Supabase</label>
+                        <input type="text" id="modal_supabaseTable" placeholder="laporan_limbah_b3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="resetSupabaseConfigToDefault()" class="text-rose-600 hover:underline font-bold cursor-pointer">
+                        Reset ke Pengaturan Awal
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeQuickSupabaseModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="button" onclick="saveSupabaseConfigFromModal()" class="px-5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold cursor-pointer">
+                            Simpan &amp; Hubungkan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ==================== MODAL PRATINJAU & TANDA TERIMA CETAK PDF ==================== -->
     <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6 flex items-start justify-center">
@@ -1625,10 +1627,13 @@
         // =========================================================================
         const DEFAULT_SUPABASE_URL = 'https://imvhmmntunuvfuetzeks.supabase.co';
         const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltdmhtbW50dW51dmZ1ZXR6ZWtzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MDk1OTQsImV4cCI6MjA1ODM4NTU5NH0.5vX_k6V9-nB3m-q0xH2vK_T_wZ-t9h3kR7Q5_e6Y8wA';
+        const DEFAULT_SUPABASE_TABLE = 'laporan_limbah_b3';
+        const FALLBACK_SUPABASE_TABLE = 'pengelolaan_Limbah_B3';
+
         let SUPABASE_URL = localStorage.getItem('dlh_supabase_url') || DEFAULT_SUPABASE_URL;
         let SUPABASE_ANON_KEY = localStorage.getItem('dlh_supabase_key') || DEFAULT_SUPABASE_ANON_KEY;
+        let SUPABASE_TABLE = localStorage.getItem('dlh_supabase_table') || DEFAULT_SUPABASE_TABLE;
 
-        const SUPABASE_TABLE = 'laporan_limbah_b3';
         const SUPABASE_SAMPAH_TABLE = 'laporan_sampah_ssrt';
         const SUPABASE_BUCKET = 'bukti-limbah-b3';
         const ADMIN_DLH_PIN = 'DLHBUNGO2026';
@@ -1645,31 +1650,41 @@
                 console.warn('Supabase init warning:', e);
                 supabaseClient = null;
             }
+            const badge = document.getElementById('activeTableBadge');
+            if (badge) badge.textContent = SUPABASE_TABLE;
         }
         initSupabaseClient();
 
-        function toggleSupabaseConfigBox() {
-            const box = document.getElementById('supabaseConfigBox');
-            if (!box) return;
-            box.classList.toggle('hidden');
-            if (!box.classList.contains('hidden')) {
-                document.getElementById('cfg_supabaseUrl').value = SUPABASE_URL;
-                document.getElementById('cfg_supabaseKey').value = SUPABASE_ANON_KEY;
-            }
+        function openQuickSupabaseModal() {
+            const modal = document.getElementById('supabaseSetupModal');
+            if (!modal) return;
+            document.getElementById('modal_supabaseUrl').value = SUPABASE_URL;
+            document.getElementById('modal_supabaseKey').value = SUPABASE_ANON_KEY;
+            document.getElementById('modal_supabaseTable').value = SUPABASE_TABLE;
+            modal.classList.remove('hidden');
         }
 
-        function saveSupabaseConfig() {
-            const u = document.getElementById('cfg_supabaseUrl').value.trim();
-            const k = document.getElementById('cfg_supabaseKey').value.trim();
+        function closeQuickSupabaseModal() {
+            const modal = document.getElementById('supabaseSetupModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function saveSupabaseConfigFromModal() {
+            const u = document.getElementById('modal_supabaseUrl').value.trim();
+            const k = document.getElementById('modal_supabaseKey').value.trim();
+            const t = document.getElementById('modal_supabaseTable').value.trim() || DEFAULT_SUPABASE_TABLE;
             if (!u.startsWith('http') || !k) {
                 showToast('Harap isi Project URL (https://...) dan Anon Key yang valid.', 'error');
                 return;
             }
             SUPABASE_URL = u;
             SUPABASE_ANON_KEY = k;
+            SUPABASE_TABLE = t;
             localStorage.setItem('dlh_supabase_url', u);
             localStorage.setItem('dlh_supabase_key', k);
+            localStorage.setItem('dlh_supabase_table', t);
             initSupabaseClient();
+            closeQuickSupabaseModal();
             testSupabaseConnection();
             if (isAdminAuthenticated) loadReportsFromSupabase();
         }
@@ -1677,21 +1692,35 @@
         function resetSupabaseConfigToDefault() {
             localStorage.removeItem('dlh_supabase_url');
             localStorage.removeItem('dlh_supabase_key');
+            localStorage.removeItem('dlh_supabase_table');
             SUPABASE_URL = DEFAULT_SUPABASE_URL;
             SUPABASE_ANON_KEY = DEFAULT_SUPABASE_ANON_KEY;
-            document.getElementById('cfg_supabaseUrl').value = SUPABASE_URL;
-            document.getElementById('cfg_supabaseKey').value = SUPABASE_ANON_KEY;
+            SUPABASE_TABLE = DEFAULT_SUPABASE_TABLE;
+            const uEl = document.getElementById('modal_supabaseUrl');
+            const kEl = document.getElementById('modal_supabaseKey');
+            const tEl = document.getElementById('modal_supabaseTable');
+            if (uEl) uEl.value = SUPABASE_URL;
+            if (kEl) kEl.value = SUPABASE_ANON_KEY;
+            if (tEl) tEl.value = SUPABASE_TABLE;
             initSupabaseClient();
-            showToast('Kredensial Supabase dikembalikan ke default.', 'info');
+            showToast('Kredensial & nama tabel Supabase dikembalikan ke default (laporan_limbah_b3).', 'info');
         }
 
         function formatFriendlyNetworkError(err) {
             const msg = String(err?.message || err || '');
+            if (msg.includes('Invalid API key') || msg.includes('JWT')) {
+                return 'Anon Public Key Supabase tidak valid / kedaluwarsa. Klik "Atur Koneksi Supabase" di pojok kanan atas untuk menempelkan Anon Key dari Project Settings -> API.';
+            }
             if (msg.includes('NetworkError') || msg.includes('Failed to fetch') || msg.includes('fetch')) {
                 return 'Tidak dapat menjangkau server Supabase (kemungkinan diblokir sandbox pratinjau, internet terputus, atau proyek Supabase sedang di-Pause).';
             }
             return msg;
         }
+
+        let limbahMasukEntries = [
+            { kode: '', jenis: '', sumber: '', tanggal: '', berat: '', satuan: 'Kg' }
+        ];
+        let sessionSavedBatchCount = 0;
 
         let uploadedFotoFile = null;
         let uploadedFotoBase64 = '';
@@ -1719,13 +1748,14 @@
             const headerDateEl = document.getElementById('headerDate');
             if (headerDateEl) headerDateEl.textContent = dateStr;
 
+            renderLimbahMasukEntries();
             renderLocalReceiptsTable();
             initDefaultSampahRows();
             populateRegisteredCompanyDatalist();
             updateWeightKgPreviews();
             recalculateLb3Neraca();
 
-            ['namaUsaha', 'kodeLimbah', 'jenisLimbah', 'sumberLimbah', 'tanggalDihasilkan', 'beratLimbah', 'satuanBerat', 'jenisLimbahDiserahkan', 'kodeLimbahDiserahkan', 'tanggalPenyerahan', 'beratDiserahkan', 'satuanBeratDiserahkan', 'nomorFestronik'].forEach(id => {
+            ['namaUsaha', 'jenisLimbahDiserahkan', 'kodeLimbahDiserahkan', 'tanggalPenyerahan', 'beratDiserahkan', 'satuanBeratDiserahkan', 'nomorFestronik'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
                     el.addEventListener('input', () => {
@@ -1739,6 +1769,134 @@
                 }
             });
         });
+
+        function renderLimbahMasukEntries() {
+            const container = document.getElementById('limbahMasukEntriesContainer');
+            if (!container) return;
+            const selectedStatus = document.querySelector('input[name="statusPenyerahan"]:checked')?.value || '';
+            const isRequired = !selectedStatus.includes('Sudah Diserahkan');
+
+            container.innerHTML = limbahMasukEntries.map((item, idx) => {
+                const kgVal = convertBeratToKg(item.berat, item.satuan);
+                return `
+                <div class="p-4 rounded-xl border border-slate-300 bg-slate-50/70 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="text-xs font-extrabold uppercase text-emerald-950">📅 Catatan Limbah Masuk TPS #${idx + 1}</span>
+                        ${limbahMasukEntries.length > 1 ? `
+                            <button type="button" onclick="removeLimbahMasukEntryRow(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold cursor-pointer">
+                                ✕ Hapus Baris
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+                                Kode Limbah B3 (Lampiran IX PP 22/2021) ${isRequired ? '<span class="text-rose-600">*</span>' : ''}
+                            </label>
+                            <input type="text" value="${escapeHtml(item.kode)}" ${isRequired ? 'required' : ''}
+                                oninput="updateLimbahMasukField(${idx}, 'kode', this.value.toUpperCase())"
+                                placeholder="Contoh: B105d / A102d / A337-1"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 outline-none text-sm font-mono uppercase">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+                                Jenis / Uraian Limbah B3 ${isRequired ? '<span class="text-rose-600">*</span>' : ''}
+                            </label>
+                            <input type="text" value="${escapeHtml(item.jenis)}" ${isRequired ? 'required' : ''}
+                                oninput="updateLimbahMasukField(${idx}, 'jenis', this.value)"
+                                placeholder="Contoh: Minyak Pelumas Bekas / Aki Bekas"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 outline-none text-sm">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+                                Sumber Limbah B3 (Unit / Ruang Kegiatan Penghasil) ${isRequired ? '<span class="text-rose-600">*</span>' : ''}
+                            </label>
+                            <input type="text" value="${escapeHtml(item.sumber)}" ${isRequired ? 'required' : ''}
+                                oninput="updateLimbahMasukField(${idx}, 'sumber', this.value)"
+                                placeholder="Contoh: Bengkel / Genset / Ruang Operasi / Proses Produksi"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 outline-none text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+                                Tanggal Limbah B3 Dihasilkan / Masuk TPS ${isRequired ? '<span class="text-rose-600">*</span>' : ''}
+                            </label>
+                            <input type="date" value="${escapeHtml(item.tanggal)}" ${isRequired ? 'required' : ''}
+                                onchange="updateLimbahMasukField(${idx}, 'tanggal', this.value)"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 outline-none text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+                                Berat / Jumlah Limbah B3 Masuk ${isRequired ? '<span class="text-rose-600">*</span>' : ''}
+                            </label>
+                            <div class="flex">
+                                <input type="number" step="0.0001" min="0.0001" value="${escapeHtml(item.berat)}" ${isRequired ? 'required' : ''}
+                                    oninput="updateLimbahMasukField(${idx}, 'berat', this.value)"
+                                    placeholder="Contoh: 125.5"
+                                    class="w-full px-3.5 py-2 rounded-l-xl bg-white border border-r-0 border-slate-300 focus:border-emerald-600 outline-none text-sm font-bold">
+                                <select onchange="updateLimbahMasukField(${idx}, 'satuan', this.value)"
+                                    class="px-3 py-2 rounded-r-xl border border-slate-300 bg-slate-100 text-xs sm:text-sm font-bold text-slate-800 outline-none">
+                                    <option value="Kg" ${item.satuan === 'Kg' ? 'selected' : ''}>Kg</option>
+                                    <option value="Ton" ${item.satuan === 'Ton' ? 'selected' : ''}>Ton (× 1.000 Kg)</option>
+                                    <option value="Liter" ${item.satuan === 'Liter' ? 'selected' : ''}>Liter (× 0,9 Kg)</option>
+                                    <option value="Drum" ${item.satuan === 'Drum' ? 'selected' : ''}>Drum (200 L ≈ 180 Kg)</option>
+                                </select>
+                            </div>
+                            <p id="masuk_kg_prev_${idx}" class="text-[11px] font-bold text-emerald-800 mt-1">
+                                ⚖️ Setara di Logbook: ${kgVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kg
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            updateMasukBatchSummary();
+        }
+
+        function addLimbahMasukEntryRow() {
+            const last = limbahMasukEntries[limbahMasukEntries.length - 1] || {};
+            limbahMasukEntries.push({
+                kode: last.kode || '',
+                jenis: last.jenis || '',
+                sumber: last.sumber || '',
+                tanggal: '',
+                berat: '',
+                satuan: last.satuan || 'Kg'
+            });
+            renderLimbahMasukEntries();
+            recalculateLb3Neraca();
+        }
+
+        function removeLimbahMasukEntryRow(idx) {
+            if (limbahMasukEntries.length <= 1) return;
+            limbahMasukEntries.splice(idx, 1);
+            renderLimbahMasukEntries();
+            recalculateLb3Neraca();
+        }
+
+        function updateLimbahMasukField(idx, field, value) {
+            if (!limbahMasukEntries[idx]) return;
+            limbahMasukEntries[idx][field] = value;
+            const kgVal = convertBeratToKg(limbahMasukEntries[idx].berat, limbahMasukEntries[idx].satuan);
+            const prevEl = document.getElementById(`masuk_kg_prev_${idx}`);
+            if (prevEl) {
+                prevEl.textContent = `⚖️ Setara di Logbook: ${kgVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kg`;
+            }
+            updateMasukBatchSummary();
+            recalculateLb3Neraca();
+        }
+
+        function updateMasukBatchSummary() {
+            const countEl = document.getElementById('masukRowCountLabel');
+            const sumEl = document.getElementById('totalMasukBatchKgDisplay');
+            const totalKg = limbahMasukEntries.reduce((acc, it) => acc + convertBeratToKg(it.berat, it.satuan), 0);
+            if (countEl) countEl.textContent = limbahMasukEntries.length;
+            if (sumEl) sumEl.textContent = `${totalKg.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kg`;
+        }
 
         function setLb3ActivityMode(mode) {
             const radioSimpan = document.querySelector('input[name="statusPenyerahan"][value*="Disimpan"]');
@@ -1758,36 +1916,24 @@
                 if (radioSerah) radioSerah.checked = true;
                 togglePenyerahanFields();
                 if (bag3Badge) {
-                    bag3Badge.textContent = 'OPSIONAL (LEWATI JIKA HANYA PENYERAHAN)';
+                    bag3Badge.textContent = 'OPSIONAL (LEWATI JIKA SELURUH STOK SUDAH DICATAT)';
                     bag3Badge.className = 'px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold';
                 }
                 if (bag3Card) bag3Card.classList.add('opacity-75');
             } else if (mode === 'both') {
                 if (radioSerah) radioSerah.checked = true;
                 togglePenyerahanFields();
-                ['kodeLimbah', 'jenisLimbah', 'sumberLimbah', 'tanggalDihasilkan', 'beratLimbah'].forEach(fid => {
-                    const el = document.getElementById(fid);
-                    if (el) el.required = true;
-                });
-                ['kodeLimbahReqMark', 'jenisLimbahReqMark', 'sumberLimbahReqMark', 'tanggalDihasilkanReqMark', 'beratLimbahReqMark'].forEach(mid => {
-                    const m = document.getElementById(mid);
-                    if (m) m.classList.remove('hidden');
-                });
                 if (bag3Badge) {
                     bag3Badge.textContent = 'WAJIB DIISI';
                     bag3Badge.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold';
                 }
                 if (bag3Card) bag3Card.classList.remove('opacity-75');
             }
+            renderLimbahMasukEntries();
         }
 
         function updateWeightKgPreviews() {
-            const bIn = document.getElementById('beratLimbah')?.value || 0;
-            const sIn = document.getElementById('satuanBerat')?.value || 'Kg';
-            const kgIn = convertBeratToKg(bIn, sIn);
-            const prevIn = document.getElementById('beratMasukKgPreview');
-            if (prevIn) prevIn.textContent = `⚖️ Setara di Logbook: ${kgIn.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kg`;
-
+            updateMasukBatchSummary();
             const bOut = document.getElementById('beratDiserahkan')?.value || 0;
             const sOut = document.getElementById('satuanBeratDiserahkan')?.value || 'Kg';
             const kgOut = convertBeratToKg(bOut, sOut);
@@ -1878,23 +2024,38 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
-            }, 4500);
+            }, 6000);
         }
 
         async function testSupabaseConnection() {
             const btn = document.getElementById('testConnBtn');
+            const dot = document.getElementById('connDot');
+            const lbl = document.getElementById('connStatusLabel');
             if (!supabaseClient) {
                 showToast('Konfigurasi Supabase tidak tersedia.', 'error');
                 return;
             }
             const orig = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<span>⏳ Menguji koneksi...</span>';
+            btn.innerHTML = '<span>⏳ Menguji...</span>';
             try {
                 const { error } = await supabaseClient.from(SUPABASE_TABLE).select('id').limit(1);
-                if (error) throw error;
-                showToast('✅ Koneksi ke Database Supabase DLH Kab. Bungo terhubung normal!', 'success');
+                if (error) {
+                    const fb = await supabaseClient.from(FALLBACK_SUPABASE_TABLE).select('id').limit(1);
+                    if (!fb.error) {
+                        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                        if (lbl) lbl.textContent = `Terhubung (${FALLBACK_SUPABASE_TABLE})`;
+                        showToast(`⚠️ Terhubung ke Supabase via tabel cadangan "${FALLBACK_SUPABASE_TABLE}".`, 'info');
+                        return;
+                    }
+                    throw error;
+                }
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                if (lbl) lbl.textContent = `Terhubung • ${SUPABASE_TABLE}`;
+                showToast(`✅ Terhubung ke Supabase & tabel "${SUPABASE_TABLE}" siap menerima data!`, 'success');
             } catch (err) {
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+                if (lbl) lbl.textContent = 'Belum Terhubung (Klik Atur Koneksi)';
                 showToast(`❌ ${formatFriendlyNetworkError(err)}`, 'error');
             } finally {
                 btn.disabled = false;
@@ -1930,18 +2091,6 @@
             const isDiserahkan = selectedStatus.includes('Sudah Diserahkan');
             const wrapper = document.getElementById('penyerahanDetailsWrapper');
 
-            const bag3Fields = ['kodeLimbah', 'jenisLimbah', 'sumberLimbah', 'tanggalDihasilkan', 'beratLimbah'];
-            const bag3Marks = ['kodeLimbahReqMark', 'jenisLimbahReqMark', 'sumberLimbahReqMark', 'tanggalDihasilkanReqMark', 'beratLimbahReqMark'];
-
-            bag3Fields.forEach(fid => {
-                const el = document.getElementById(fid);
-                if (el) el.required = !isDiserahkan;
-            });
-            bag3Marks.forEach(mid => {
-                const m = document.getElementById(mid);
-                if (m) m.classList.toggle('hidden', isDiserahkan);
-            });
-
             const bag4Fields = ['jenisLimbahDiserahkan', 'tanggalPenyerahan', 'beratDiserahkan', 'nomorFestronik'];
             bag4Fields.forEach(fid => {
                 const el = document.getElementById(fid);
@@ -1952,6 +2101,7 @@
                 wrapper.classList.toggle('hidden', !isDiserahkan);
             }
 
+            renderLimbahMasukEntries();
             renderTpsStoredQuickChips();
             recalculateLb3Neraca();
         }
@@ -2146,11 +2296,16 @@
         function applyLimbahPreset(val) {
             if (!val) return;
             const [kode, jenis, sumber] = val.split('|');
-            if (kode) document.getElementById('kodeLimbah').value = kode;
-            if (jenis) document.getElementById('jenisLimbah').value = jenis;
-            if (sumber && !document.getElementById('sumberLimbah').value) {
-                document.getElementById('sumberLimbah').value = sumber;
+            const targetIdx = Math.max(0, limbahMasukEntries.length - 1);
+            if (!limbahMasukEntries[targetIdx]) {
+                limbahMasukEntries[targetIdx] = { kode: '', jenis: '', sumber: '', tanggal: '', berat: '', satuan: 'Kg' };
             }
+            if (kode) limbahMasukEntries[targetIdx].kode = kode;
+            if (jenis) limbahMasukEntries[targetIdx].jenis = jenis;
+            if (sumber && !limbahMasukEntries[targetIdx].sumber) {
+                limbahMasukEntries[targetIdx].sumber = sumber;
+            }
+            renderLimbahMasukEntries();
             recalculateLb3Neraca();
         }
 
@@ -2173,7 +2328,7 @@
         function renderTpsStoredQuickChips() {
             const box = document.getElementById('tpsStoredQuickChips');
             if (!box) return;
-            const logData = buildLb3LogbookData(false);
+            const logData = buildLb3LogbookData(true);
             const openItems = (logData.rows || []).filter(r => r.sisaKg > 0.0001);
             if (openItems.length === 0) {
                 box.innerHTML = '';
@@ -2186,7 +2341,7 @@
                 grouped[key].sisa += item.sisaKg;
             });
 
-            box.innerHTML = `<span class="text-[11px] font-bold text-emerald-900 mr-1">Stok Tersimpan di TPS:</span>` +
+            box.innerHTML = `<span class="text-[11px] font-bold text-emerald-900 mr-1">Akumulasi Stok TPS Siap Kirim:</span>` +
                 Object.values(grouped).map(g => `
                     <button type="button" onclick="applyLimbahDiserahkanPreset('${escapeHtml(g.kode)}|${escapeHtml(g.jenis)}|${g.sisa}')"
                         class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-950 text-[11px] font-bold cursor-pointer">
@@ -2316,29 +2471,25 @@
             });
 
             if (includeCurrentForm) {
-                const fJenis = document.getElementById('jenisLimbah')?.value.trim() || '';
-                const fKode = (document.getElementById('kodeLimbah')?.value.trim() || '').toUpperCase();
-                const fSumber = document.getElementById('sumberLimbah')?.value.trim() || '-';
-                const fTglMasuk = document.getElementById('tanggalDihasilkan')?.value || '';
-                const fBerat = document.getElementById('beratLimbah')?.value || '';
-                const fSatuan = document.getElementById('satuanBerat')?.value || 'Kg';
-                const fMasukKg = convertBeratToKg(fBerat, fSatuan);
+                limbahMasukEntries.forEach(item => {
+                    const fMasukKg = convertBeratToKg(item.berat, item.satuan);
+                    if (fMasukKg > 0 && item.tanggal) {
+                        inEntries.push({
+                            jenis: item.jenis.trim() || '-',
+                            kode: (item.kode.trim() || '').toUpperCase(),
+                            tglMasuk: item.tanggal,
+                            sumber: item.sumber.trim() || '-',
+                            masukKg: fMasukKg,
+                            batasHari: batasHari
+                        });
+                    }
+                });
 
-                if (fMasukKg > 0 && fTglMasuk) {
-                    inEntries.push({
-                        jenis: fJenis || '-',
-                        kode: fKode,
-                        tglMasuk: fTglMasuk,
-                        sumber: fSumber,
-                        masukKg: fMasukKg,
-                        batasHari: batasHari
-                    });
-                }
-
+                const firstEntry = limbahMasukEntries[0] || {};
                 const statusPenyerahan = document.querySelector('input[name="statusPenyerahan"]:checked')?.value || '';
                 if (statusPenyerahan.includes('Sudah Diserahkan')) {
-                    const outJenis = document.getElementById('jenisLimbahDiserahkan')?.value.trim() || fJenis || '-';
-                    const outKode = (document.getElementById('kodeLimbahDiserahkan')?.value.trim() || fKode).toUpperCase();
+                    const outJenis = document.getElementById('jenisLimbahDiserahkan')?.value.trim() || firstEntry.jenis || '-';
+                    const outKode = (document.getElementById('kodeLimbahDiserahkan')?.value.trim() || firstEntry.kode || '').toUpperCase();
                     const outTgl = document.getElementById('tanggalPenyerahan')?.value || '';
                     const outBerat = document.getElementById('beratDiserahkan')?.value || '';
                     const outSatuan = document.getElementById('satuanBeratDiserahkan')?.value || 'Kg';
@@ -2544,12 +2695,42 @@
         }
 
         // =========================================================================
-        // 5. PENGIRIMAN FORMULIR LIMBAH B3 KE SUPABASE
+        // 5. PENGIRIMAN FORMULIR LIMBAH B3 KE SUPABASE (BERTAHAP & KESELURUHAN)
         // =========================================================================
+        async function insertPayloadToSupabaseTable(tableName, fullPayload, basePayload) {
+            let res1 = await supabaseClient.from(tableName).insert([fullPayload]);
+            if (!res1.error) return { ok: true, table: tableName };
+
+            let res2 = await supabaseClient.from(tableName).insert([basePayload]);
+            if (!res2.error) return { ok: true, table: tableName };
+
+            return { ok: false, error: res2.error || res1.error };
+        }
+
+        async function handleSaveAndAddMore(event) {
+            event.preventDefault();
+            const form = document.getElementById('limbahForm');
+            if (form && !form.reportValidity()) return;
+
+            const validEntries = limbahMasukEntries.filter(it => (parseFloat(it.berat) || 0) > 0 && it.tanggal);
+            if (validEntries.length === 0) {
+                showToast('Harap isi minimal 1 baris tanggal dihasilkan dan berat limbah masuk pada Bagian 3.', 'error');
+                return;
+            }
+
+            await processLb3Submission({ keepCompanyIdentity: true, openModalAfter: false });
+        }
+
         async function handleFormSubmit(event) {
             event.preventDefault();
+            await processLb3Submission({ keepCompanyIdentity: false, openModalAfter: true });
+        }
+
+        async function processLb3Submission({ keepCompanyIdentity = false, openModalAfter = true }) {
             const submitBtn = document.getElementById('submitFormBtn');
+            const addMoreBtn = document.getElementById('saveAndAddMoreBtn');
             const origBtnHtml = submitBtn.innerHTML;
+            const origAddMoreHtml = addMoreBtn ? addMoreBtn.innerHTML : '';
 
             const statusPenyerahan = document.querySelector('input[name="statusPenyerahan"]:checked')?.value || 'Disimpan di TPS Limbah B3 (Belum Diserahkan)';
             const isDiserahkan = statusPenyerahan.includes('Sudah Diserahkan');
@@ -2560,17 +2741,18 @@
                 return;
             }
 
-            if (!uploadedFotoFile && !uploadedFotoBase64) {
+            if (!uploadedFotoFile && !uploadedFotoBase64 && !keepCompanyIdentity) {
                 showToast('Harap unggah bukti foto lapangan pada Bagian 5!', 'error');
                 return;
             }
 
             submitBtn.disabled = true;
+            if (addMoreBtn) addMoreBtn.disabled = true;
             submitBtn.innerHTML = '<span>⏳ Menyimpan Laporan...</span>';
 
             try {
                 const now = new Date();
-                const regNo = `LB3-BGO-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+                const baseRegNo = `LB3-BGO-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
                 const waktuPelaporan = now.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + ' WIB';
 
                 const namaUsaha = document.getElementById('namaUsaha').value.trim();
@@ -2581,15 +2763,14 @@
                 const nomorIzin = document.getElementById('nomorIzin').value.trim();
                 const tanggalTerbitIzin = document.getElementById('tanggalTerbitIzin').value || '-';
 
-                const kodeLimbah = document.getElementById('kodeLimbah').value.trim().toUpperCase() || '-';
-                const jenisLimbah = document.getElementById('jenisLimbah').value.trim() || '-';
-                const sumberLimbah = document.getElementById('sumberLimbah').value.trim() || '-';
-                const tanggalDihasilkan = document.getElementById('tanggalDihasilkan').value || '-';
-                const beratLimbah = parseFloat(document.getElementById('beratLimbah').value) || 0;
-                const satuanBerat = document.getElementById('satuanBerat').value || 'Kg';
+                const validMasukRows = limbahMasukEntries.filter(it => (parseFloat(it.berat) || 0) > 0 && it.tanggal);
+                const rowsToSave = validMasukRows.length > 0
+                    ? validMasukRows
+                    : [{ kode: '-', jenis: '-', sumber: '-', tanggal: '-', berat: 0, satuan: 'Kg' }];
 
-                const jenisLimbahDiserahkan = isDiserahkan ? (document.getElementById('jenisLimbahDiserahkan').value.trim() || jenisLimbah) : '-';
-                const kodeLimbahDiserahkan = isDiserahkan ? (document.getElementById('kodeLimbahDiserahkan').value.trim().toUpperCase() || kodeLimbah) : '-';
+                const firstRow = rowsToSave[0];
+                const jenisLimbahDiserahkan = isDiserahkan ? (document.getElementById('jenisLimbahDiserahkan').value.trim() || firstRow.jenis) : '-';
+                const kodeLimbahDiserahkan = isDiserahkan ? (document.getElementById('kodeLimbahDiserahkan').value.trim().toUpperCase() || firstRow.kode) : '-';
                 const tanggalPenyerahan = isDiserahkan ? (document.getElementById('tanggalPenyerahan').value || '-') : '-';
                 const beratDiserahkan = isDiserahkan ? (parseFloat(document.getElementById('beratDiserahkan').value) || 0) : 0;
                 const satuanBeratDiserahkan = isDiserahkan ? (document.getElementById('satuanBeratDiserahkan').value || 'Kg') : '-';
@@ -2600,7 +2781,7 @@
                 let fotoPublicUrl = null;
                 if (uploadedFotoFile) {
                     const cleanFotoName = uploadedFotoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                    fotoPublicUrl = await uploadFileToSupabaseStorage(uploadedFotoFile, `${regNo}/foto_${cleanFotoName}`);
+                    fotoPublicUrl = await uploadFileToSupabaseStorage(uploadedFotoFile, `${baseRegNo}/foto_${cleanFotoName}`);
                 }
 
                 const pihakLanjutanArray = [];
@@ -2612,7 +2793,7 @@
                         const docItem = p.docs[docKey];
                         if (docItem && docItem.fileObj) {
                             const cleanName = docItem.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                            const pubUrl = await uploadFileToSupabaseStorage(docItem.fileObj, `${regNo}/pihak_${p.key}/${docKey}_${cleanName}`);
+                            const pubUrl = await uploadFileToSupabaseStorage(docItem.fileObj, `${baseRegNo}/pihak_${p.key}/${docKey}_${cleanName}`);
                             uploadedDocs[docKey] = { name: docItem.name, publicUrl: pubUrl };
                         }
                     }
@@ -2635,72 +2816,90 @@
                     }
                 });
 
-                const pihakMetadataPayload = {
-                    daftarPihak: pihakLanjutanArray,
-                    penyerahanDetail: isDiserahkan ? {
-                        jenisDiserahkan: jenisLimbahDiserahkan,
-                        kodeDiserahkan: kodeLimbahDiserahkan,
-                        tanggalKeluar: tanggalPenyerahan,
-                        jumlahKeluar: beratDiserahkan,
-                        satuanKeluar: satuanBeratDiserahkan,
-                        jumlahKeluarKg: jumlahKeluarKg,
-                        nomorFestronik: nomorFestronik
-                    } : null,
-                    rekapKeluarPerJenis,
-                    logbookRows: logbookSnapshot.rows
-                };
+                let allSynced = true;
+                let syncedTableName = SUPABASE_TABLE;
+                let syncErrorDetail = '';
 
-                const baseDbPayload = {
-                    reg_no: regNo,
-                    waktu_pelaporan: waktuPelaporan,
-                    nama_usaha: namaUsaha,
-                    nama_pengisi: namaPengisi,
-                    jabatan: jabatan,
-                    no_telepon: noTelepon,
-                    alamat_usaha: alamatUsaha,
-                    nomor_izin: nomorIzin,
-                    tanggal_terbit_izin: tanggalTerbitIzin,
-                    kode_limbah: kodeLimbah,
-                    jenis_limbah: jenisLimbah,
-                    sumber_limbah: sumberLimbah,
-                    tanggal_dihasilkan: tanggalDihasilkan,
-                    berat_limbah: beratLimbah,
-                    satuan_berat: satuanBerat,
-                    status_penyerahan: statusPenyerahan,
-                    tanggal_penyerahan: tanggalPenyerahan,
-                    nomor_festronik: nomorFestronik,
-                    pihak_lanjutan: pihakMetadataPayload,
-                    keterangan_foto: keteranganFoto,
-                    foto_url: fotoPublicUrl || ''
-                };
+                for (let rIdx = 0; rIdx < rowsToSave.length; rIdx++) {
+                    const mRow = rowsToSave[rIdx];
+                    const rowRegNo = rowsToSave.length > 1 ? `${baseRegNo}-${rIdx + 1}` : baseRegNo;
+                    const rowIsLast = rIdx === rowsToSave.length - 1;
 
-                const extendedDbPayload = {
-                    ...baseDbPayload,
-                    jenis_limbah_keluar: jenisLimbahDiserahkan,
-                    kode_limbah_keluar: kodeLimbahDiserahkan,
-                    jumlah_limbah_keluar: beratDiserahkan,
-                    satuan_limbah_keluar: satuanBeratDiserahkan,
-                    jumlah_limbah_keluar_kg: jumlahKeluarKg
-                };
+                    const pihakMetadataPayload = {
+                        daftarPihak: rowIsLast ? pihakLanjutanArray : [],
+                        penyerahanDetail: (isDiserahkan && rowIsLast) ? {
+                            jenisDiserahkan: jenisLimbahDiserahkan,
+                            kodeDiserahkan: kodeLimbahDiserahkan,
+                            tanggalKeluar: tanggalPenyerahan,
+                            jumlahKeluar: beratDiserahkan,
+                            satuanKeluar: satuanBeratDiserahkan,
+                            jumlahKeluarKg: jumlahKeluarKg,
+                            nomorFestronik: nomorFestronik
+                        } : null,
+                        rekapKeluarPerJenis,
+                        logbookRows: logbookSnapshot.rows
+                    };
 
-                let dbSynced = false;
-                if (supabaseClient) {
-                    try {
-                        let { error } = await supabaseClient.from(SUPABASE_TABLE).insert([extendedDbPayload]);
-                        if (error) {
-                            const retry = await supabaseClient.from(SUPABASE_TABLE).insert([baseDbPayload]);
-                            if (!retry.error) dbSynced = true;
-                        } else {
-                            dbSynced = true;
+                    const baseDbPayload = {
+                        reg_no: rowRegNo,
+                        waktu_pelaporan: waktuPelaporan,
+                        nama_usaha: namaUsaha,
+                        nama_pengisi: namaPengisi,
+                        jabatan: jabatan,
+                        no_telepon: noTelepon,
+                        alamat_usaha: alamatUsaha,
+                        nomor_izin: nomorIzin,
+                        tanggal_terbit_izin: tanggalTerbitIzin,
+                        kode_limbah: (mRow.kode || '-').toUpperCase(),
+                        jenis_limbah: mRow.jenis || '-',
+                        sumber_limbah: mRow.sumber || '-',
+                        tanggal_dihasilkan: mRow.tanggal || '-',
+                        berat_limbah: parseFloat(mRow.berat) || 0,
+                        satuan_berat: mRow.satuan || 'Kg',
+                        status_penyerahan: (isDiserahkan && rowIsLast) ? statusPenyerahan : 'Disimpan di TPS Limbah B3 (Belum Diserahkan)',
+                        tanggal_penyerahan: (isDiserahkan && rowIsLast) ? tanggalPenyerahan : '-',
+                        nomor_festronik: (isDiserahkan && rowIsLast) ? nomorFestronik : '-',
+                        pihak_lanjutan: pihakMetadataPayload,
+                        keterangan_foto: keteranganFoto,
+                        foto_url: fotoPublicUrl || ''
+                    };
+
+                    const extendedDbPayload = {
+                        ...baseDbPayload,
+                        jenis_limbah_keluar: (isDiserahkan && rowIsLast) ? jenisLimbahDiserahkan : '-',
+                        kode_limbah_keluar: (isDiserahkan && rowIsLast) ? kodeLimbahDiserahkan : '-',
+                        jumlah_limbah_keluar: (isDiserahkan && rowIsLast) ? beratDiserahkan : 0,
+                        satuan_limbah_keluar: (isDiserahkan && rowIsLast) ? satuanBeratDiserahkan : '-',
+                        jumlah_limbah_keluar_kg: (isDiserahkan && rowIsLast) ? jumlahKeluarKg : 0
+                    };
+
+                    companyServerHistoryCache.push(extendedDbPayload);
+
+                    if (supabaseClient) {
+                        try {
+                            const mainTry = await insertPayloadToSupabaseTable(SUPABASE_TABLE, extendedDbPayload, baseDbPayload);
+                            if (mainTry.ok) {
+                                syncedTableName = mainTry.table;
+                            } else {
+                                allSynced = false;
+                                syncErrorDetail = mainTry.error?.message || 'Gagal insert ke ' + SUPABASE_TABLE;
+                            }
+                        } catch (netErr) {
+                            allSynced = false;
+                            syncErrorDetail = formatFriendlyNetworkError(netErr);
                         }
-                    } catch (netErr) {
-                        console.warn('Offline/Sandbox fallback:', netErr);
+                    } else {
+                        allSynced = false;
                     }
                 }
 
+                sessionSavedBatchCount += rowsToSave.length;
+                const badgeEl = document.getElementById('sessionBatchCounterBadge');
+                if (badgeEl) badgeEl.textContent = `📦 Catatan Tersimpan Sesi Ini: ${sessionSavedBatchCount} entri`;
+
                 const receiptRecord = {
                     type: 'lb3',
-                    regNo,
+                    regNo: baseRegNo,
                     waktuPelaporan,
                     namaUsaha,
                     namaPengisi,
@@ -2709,12 +2908,12 @@
                     alamatUsaha,
                     nomorIzin,
                     tanggalTerbitIzin,
-                    kodeLimbah,
-                    jenisLimbah,
-                    sumberLimbah,
-                    tanggalDihasilkan,
-                    beratLimbah,
-                    satuanBerat,
+                    kodeLimbah: rowsToSave.map(r => r.kode).filter(Boolean).join(', ') || '-',
+                    jenisLimbah: rowsToSave.map(r => r.jenis).filter(Boolean).join(', ') || '-',
+                    sumberLimbah: rowsToSave.map(r => r.sumber).filter(Boolean).join(', ') || '-',
+                    tanggalDihasilkan: rowsToSave.map(r => r.tanggal).filter(Boolean).join(', ') || '-',
+                    beratLimbah: rowsToSave.reduce((acc, r) => acc + convertBeratToKg(r.berat, r.satuan), 0),
+                    satuanBerat: 'Kg (Akumulasi Input)',
                     statusPenyerahan,
                     jenisLimbahDiserahkan,
                     kodeLimbahDiserahkan,
@@ -2731,21 +2930,93 @@
 
                 saveLocalReceipt(receiptRecord);
                 populateRegisteredCompanyDatalist();
-                showToast(dbSynced
-                    ? '✅ Laporan Limbah B3 berhasil dikirim ke Supabase & tersimpan!'
-                    : '✅ Tanda terima dibuat & tersimpan di perangkat (koneksi cloud sedang offline/terbatas).', 'success');
-                openReceiptModal(receiptRecord);
+
+                if (keepCompanyIdentity) {
+                    const last = rowsToSave[rowsToSave.length - 1] || {};
+                    limbahMasukEntries = [{
+                        kode: last.kode || '',
+                        jenis: last.jenis || '',
+                        sumber: last.sumber || '',
+                        tanggal: '',
+                        berat: '',
+                        satuan: last.satuan || 'Kg'
+                    }];
+                    renderLimbahMasukEntries();
+                    renderTpsStoredQuickChips();
+                    recalculateLb3Neraca();
+                    showToast(allSynced
+                        ? `✅ ${rowsToSave.length} catatan penyimpanan otomatis tersimpan ke stok TPS & Supabase! Silakan lanjutkan tanggal berikutnya atau kirim laporan keseluruhan.`
+                        : `⚠️ Tersimpan lokal (${rowsToSave.length} entri), namun sinkronisasi server bermasalah: ${syncErrorDetail}`, allSynced ? 'success' : 'error');
+                } else {
+                    if (allSynced) {
+                        showToast(`✅ Laporan Keseluruhan Limbah B3 berhasil tersimpan ke tabel "${syncedTableName}" di Supabase!`, 'success');
+                    } else {
+                        showToast(`⚠️ Tanda terima tersimpan lokal, namun gagal masuk ke "${SUPABASE_TABLE}": ${syncErrorDetail}`, 'error');
+                    }
+                    if (openModalAfter) openReceiptModal(receiptRecord);
+                }
             } catch (err) {
                 showToast(`Terjadi kesalahan: ${err.message}`, 'error');
             } finally {
                 submitBtn.disabled = false;
+                if (addMoreBtn) {
+                    addMoreBtn.disabled = false;
+                    addMoreBtn.innerHTML = origAddMoreHtml;
+                }
                 submitBtn.innerHTML = origBtnHtml;
             }
+        }
+
+        function openFinalCompanySummaryReport() {
+            const namaUsaha = document.getElementById('namaUsaha')?.value.trim();
+            if (!namaUsaha) {
+                showToast('Isi Nama Perusahaan pada Bagian 1 terlebih dahulu untuk melihat laporan keseluruhan.', 'error');
+                return;
+            }
+            const logData = buildLb3LogbookData(true);
+            if (logData.rows.length === 0) {
+                showToast('Belum ada catatan penyimpanan atau pengiriman Limbah B3 untuk perusahaan ini.', 'error');
+                return;
+            }
+            const now = new Date();
+            const regNo = `REKAP-LB3-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+            openReceiptModal({
+                type: 'lb3',
+                regNo,
+                waktuPelaporan: now.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + ' WIB',
+                namaUsaha,
+                namaPengisi: document.getElementById('namaPengisi')?.value.trim() || '-',
+                jabatan: document.getElementById('jabatan')?.value.trim() || '-',
+                noTelepon: document.getElementById('noTelepon')?.value.trim() || '-',
+                alamatUsaha: document.getElementById('alamatUsaha')?.value.trim() || '-',
+                nomorIzin: document.getElementById('nomorIzin')?.value.trim() || '-',
+                tanggalTerbitIzin: document.getElementById('tanggalTerbitIzin')?.value || '-',
+                kodeLimbah: 'Seluruh Kode Terlaporkan',
+                jenisLimbah: 'Rekapitulasi Keseluruhan Penyimpanan & Pengiriman Limbah B3',
+                sumberLimbah: 'Seluruh Unit Kegiatan',
+                tanggalDihasilkan: '-',
+                beratLimbah: logData.totalMasukKg,
+                satuanBerat: 'Kg (Total Akumulasi)',
+                statusPenyerahan: logData.totalKeluarKg > 0 ? 'Sudah Ada Pengiriman ke Pihak Berizin' : 'Tersimpan di TPS Limbah B3',
+                jenisLimbahDiserahkan: '-',
+                kodeLimbahDiserahkan: '-',
+                tanggalPenyerahan: '-',
+                beratDiserahkan: logData.totalKeluarKg,
+                satuanBeratDiserahkan: 'Kg',
+                jumlahKeluarKg: logData.totalKeluarKg,
+                nomorFestronik: '-',
+                pihakLanjutan: Object.values(pihakDocsState),
+                logbookRows: logData.rows,
+                keteranganFoto: document.getElementById('keteranganFoto')?.value.trim() || 'Rekapitulasi Keseluruhan Logbook TPS Limbah B3',
+                fotoSrc: uploadedFotoBase64
+            });
         }
 
         function resetFullForm() {
             const form = document.getElementById('limbahForm');
             if (form) form.reset();
+            limbahMasukEntries = [{ kode: '', jenis: '', sumber: '', tanggal: '', berat: '', satuan: 'Kg' }];
+            renderLimbahMasukEntries();
             pihakDocsState = {};
             renderPihakLanjutanCards();
             removeFoto();
@@ -3077,21 +3348,41 @@
             const tbody = document.getElementById('reportsTableBody');
             const sampahTbody = document.getElementById('sampahAdminTableBody');
             const fallbackNotice = document.getElementById('networkFallbackNotice');
+            const noticeDetail = document.getElementById('networkFallbackDetailText');
+            const noticeTbl = document.getElementById('noticeTableName');
 
             if (fallbackNotice) fallbackNotice.classList.add('hidden');
-            if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-500">⏳ Memuat data laporan Limbah B3 dari server...</td></tr>`;
+            if (noticeTbl) noticeTbl.textContent = SUPABASE_TABLE;
+            if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-500">⏳ Memuat data dari tabel "${escapeHtml(SUPABASE_TABLE)}" di Supabase...</td></tr>`;
 
             try {
-                const { data, error } = await supabaseClient
+                let { data, error } = await supabaseClient
                     .from(SUPABASE_TABLE)
                     .select('*')
                     .order('created_at', { ascending: false });
+
+                if (error && SUPABASE_TABLE !== FALLBACK_SUPABASE_TABLE) {
+                    const fb = await supabaseClient
+                        .from(FALLBACK_SUPABASE_TABLE)
+                        .select('*')
+                        .order('created_at', { ascending: false });
+                    if (!fb.error) {
+                        data = fb.data;
+                        error = null;
+                        if (fallbackNotice && noticeDetail) {
+                            noticeDetail.textContent = `Tabel "${SUPABASE_TABLE}" belum dapat dibaca, sehingga data diambil dari tabel cadangan "${FALLBACK_SUPABASE_TABLE}".`;
+                            fallbackNotice.classList.remove('hidden');
+                        }
+                    }
+                }
                 if (error) throw error;
                 cachedServerReports = data || [];
                 renderAdminLb3Table();
             } catch (err) {
-                // Tampilkan banner penjelasan + fallback ke data lokal yang tersimpan di browser
                 if (fallbackNotice) fallbackNotice.classList.remove('hidden');
+                if (noticeDetail) {
+                    noticeDetail.textContent = `Gagal membaca tabel "${SUPABASE_TABLE}": ${formatFriendlyNetworkError(err)}. Pastikan tabel "${SUPABASE_TABLE}" sudah dibuat di schema public Supabase dan memiliki Policy SELECT & INSERT untuk role anon.`;
+                }
                 let localFallback = [];
                 try {
                     localFallback = JSON.parse(localStorage.getItem('dlh_bungo_receipts') || '[]').filter(x => x.type !== 'sampah');
@@ -3173,7 +3464,7 @@
             const tbody = document.getElementById('reportsTableBody');
             if (!tbody) return;
             if (cachedServerReports.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">Belum ada data laporan masuk di server.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">Belum ada data laporan masuk di tabel "${escapeHtml(SUPABASE_TABLE)}".</td></tr>`;
                 return;
             }
             tbody.innerHTML = cachedServerReports.map((r, idx) => {
