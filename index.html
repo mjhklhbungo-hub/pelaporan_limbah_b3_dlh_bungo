@@ -334,7 +334,7 @@
                             <input type="radio" name="lb3ActivityMode" value="keluar_only" onchange="setLb3ActivityMode(this.value)" class="mt-1 w-4 h-4 text-amber-400">
                             <div>
                                 <span class="block text-xs sm:text-sm font-extrabold text-white">2. Laporan Pengiriman / Penyerahan Akhir</span>
-                                <span class="block text-[11px] text-emerald-200 mt-0.5">Dilakukan setelah seluruh penyimpanan dicatat, untuk melaporkan pengiriman ke pihak berizin &amp; cetak laporan akhir.</span>
+                                <span class="block text-[11px] text-emerald-200 mt-0.5">Bagian 3 tidak wajib diisi. Langsung kurangi stok TPS berdasarkan jenis limbah B3 yang diserahkan.</span>
                             </div>
                         </label>
 
@@ -355,7 +355,7 @@
                             <span class="w-8 h-8 rounded-lg bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shrink-0">3</span>
                             <div>
                                 <h2 class="text-base sm:text-lg font-bold text-slate-800">Rincian Penyimpanan Limbah B3 Masuk TPS (Per Tanggal Dihasilkan)</h2>
-                                <p class="text-xs text-slate-500">Dapat menambahkan beberapa tanggal dihasilkan sekaligus atau menyimpan satu per satu ke stok TPS</p>
+                                <p class="text-xs text-slate-500">Tidak wajib diisi jika Anda hanya melaporkan pengeluaran / penyerahan stok TPS yang sudah ada</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -408,7 +408,7 @@
                         <span class="w-8 h-8 rounded-lg bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shrink-0">4</span>
                         <div>
                             <h2 class="text-base sm:text-lg font-bold text-slate-800">Status Penyimpanan TPS & Pelaporan Pengiriman ke Pihak Berizin</h2>
-                            <p class="text-xs text-slate-500">Simpan ke stok TPS terlebih dahulu, atau laporkan pengiriman setelah seluruh data penyimpanan selesai diinput</p>
+                            <p class="text-xs text-slate-500">Simpan ke stok TPS terlebih dahulu, atau laporkan pengiriman untuk mengurangi stok TPS per jenis secara otomatis</p>
                         </div>
                     </div>
 
@@ -427,7 +427,7 @@
                                 <input type="radio" name="statusPenyerahan" value="Sudah Diserahkan ke Pihak Berizin" onchange="togglePenyerahanFields()" class="mt-1 w-4 h-4 text-emerald-700">
                                 <div>
                                     <span class="block text-sm font-bold text-slate-800">Laporkan Pengiriman / Penyerahan ke Pihak Berizin</span>
-                                    <span class="block text-xs text-slate-500 mt-0.5">Pilih setelah seluruh data masuk TPS tercatat, lalu isi rincian pengiriman, nomor Festronik, &amp; legalitas pihak lanjutan.</span>
+                                    <span class="block text-xs text-slate-500 mt-0.5">Bagian 3 tidak wajib diisi. Jenis limbah yang diserahkan otomatis mengurangi sisa stok jenis tersebut di TPS.</span>
                                 </div>
                             </label>
                         </div>
@@ -613,7 +613,7 @@
                             <span class="w-8 h-8 rounded-lg bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shrink-0">6</span>
                             <div>
                                 <h2 class="text-base sm:text-lg font-bold text-slate-800">Akumulasi Logbook Stok TPS &amp; Ketaatan Waktu Penyimpanan</h2>
-                                <p class="text-xs text-slate-500">Menghimpun seluruh data masuk per tanggal dihasilkan serta pengeluaran TPS perusahaan secara real-time</p>
+                                <p class="text-xs text-slate-500">Menghimpun seluruh data masuk per tanggal dihasilkan serta otomatis mengurangi stok jenis limbah B3 yang diserahkan</p>
                             </div>
                         </div>
                         <button type="button" onclick="syncLb3HistoryForCompany()"
@@ -640,7 +640,7 @@
                             <div class="p-3 rounded-xl border border-slate-300 bg-slate-50 text-[11px] text-slate-700 space-y-0.5">
                                 <p class="font-bold text-slate-900">Alur Penyimpanan &amp; Laporan Pengiriman:</p>
                                 <p>• <strong>Tahap 1 (Penyimpanan):</strong> Input per tanggal dihasilkan dan klik <em>"Simpan ke Stok TPS &amp; Tambah Lagi"</em> — otomatis terakumulasi di Logbook.</p>
-                                <p>• <strong>Tahap 2 (Laporan Pengiriman Akhir):</strong> Setelah seluruh data selesai dimasukkan, laporkan pengiriman atau klik <em>"Selesai &amp; Cetak Laporan Keseluruhan"</em>.</p>
+                                <p>• <strong>Tahap 2 (Laporan Pengiriman Akhir):</strong> Pilih mode pengeluaran / penyerahan (Bagian 3 tidak wajib diisi), maka jumlah keluar otomatis mengurangi sisa stok TPS per jenis.</p>
                             </div>
                         </div>
 
@@ -988,11 +988,38 @@
                     </div>
                 </div>
 
-                <!-- BAGIAN 5: PENGANGKUTAN SAMPAH KE TPA -->
+                <!-- BAGIAN 5: KEGIATAN PENGOLAHAN & PENGURANGAN SAMPAH -->
                 <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                     <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-lg bg-teal-800 text-white font-bold text-sm flex items-center justify-center shrink-0">5</span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-800">Kegiatan Pengolahan & Pengurangan Sampah</h2>
+                                <p class="text-xs text-slate-500">Pengomposan, Bank Sampah, Ternak Maggot, TPS3R, Guna Ulang, & Daur Ulang beserta residunya</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addPengolahanActivityRow()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm cursor-pointer shrink-0">
+                            <span>+ Tambah Kegiatan Pengolahan</span>
+                        </button>
+                    </div>
+
+                    <div class="p-6 space-y-4">
+                        <div class="p-3.5 rounded-xl bg-teal-50/80 border border-teal-200 text-xs text-teal-950 space-y-1">
+                            <p class="font-bold">💡 Panduan Perhitungan Neraca Pengolahan:</p>
+                            <p>• <strong>Terkelola Bersih (Ton)</strong> = <code>Sampah Masuk Olah − Residu Pengolahan</code> (dihitung otomatis oleh sistem).</p>
+                            <p>• Jika <strong>Residu Pengolahan</strong> diangkut menuju TPA, pastikan berat residu tersebut juga tercatat dalam total tonase pengangkutan ke TPA pada <strong>Bagian 6</strong> agar selisih neraca seimbang.</p>
+                        </div>
+
+                        <div id="s_pengolahanRowsContainer" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- BAGIAN 6: PENGANGKUTAN SAMPAH KE TPA -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-teal-800 text-white font-bold text-sm flex items-center justify-center shrink-0">6</span>
                             <div>
                                 <h2 class="text-base sm:text-lg font-bold text-slate-800">Pengangkutan Sampah ke TPA</h2>
                                 <p class="text-xs text-slate-500">Catat pengiriman/pengangkutan sampah residu ke Tempat Pemrosesan Akhir (TPA)</p>
@@ -1010,33 +1037,6 @@
                             <span class="font-semibold text-amber-950">Total Sampah Diangkut ke TPA (Tercatat):</span>
                             <span id="s_totalTpaInputDisplay" class="font-extrabold text-amber-900 text-sm">0.000 Ton</span>
                         </div>
-                    </div>
-                </div>
-
-                <!-- BAGIAN 6: KEGIATAN PENGOLAHAN & PENGURANGAN SAMPAH -->
-                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-                    <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-lg bg-teal-800 text-white font-bold text-sm flex items-center justify-center shrink-0">6</span>
-                            <div>
-                                <h2 class="text-base sm:text-lg font-bold text-slate-800">Kegiatan Pengolahan & Pengurangan Sampah</h2>
-                                <p class="text-xs text-slate-500">Pengomposan, Bank Sampah, Ternak Maggot, TPS3R, Guna Ulang, & Daur Ulang beserta residunya</p>
-                            </div>
-                        </div>
-                        <button type="button" onclick="addPengolahanActivityRow()"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm cursor-pointer shrink-0">
-                            <span>+ Tambah Kegiatan Pengolahan</span>
-                        </button>
-                    </div>
-
-                    <div class="p-6 space-y-4">
-                        <div class="p-3.5 rounded-xl bg-teal-50/80 border border-teal-200 text-xs text-teal-950 space-y-1">
-                            <p class="font-bold">💡 Panduan Perhitungan Neraca Pengolahan:</p>
-                            <p>• <strong>Terkelola Bersih (Ton)</strong> = <code>Sampah Masuk Olah − Residu Pengolahan</code> (dihitung otomatis oleh sistem).</p>
-                            <p>• Jika <strong>Residu Pengolahan</strong> diangkut menuju TPA, pastikan berat residu tersebut juga tercatat dalam total tonase pengangkutan ke TPA pada <strong>Bagian 5</strong> agar selisih neraca seimbang.</p>
-                        </div>
-
-                        <div id="s_pengolahanRowsContainer" class="space-y-3"></div>
                     </div>
                 </div>
 
@@ -1191,7 +1191,7 @@
                     <label class="flex items-start gap-3 cursor-pointer max-w-2xl">
                         <input type="checkbox" id="s_pernyataanCheck" required class="mt-1 w-4 h-4 rounded text-amber-500 focus:ring-amber-400">
                         <span class="text-xs sm:text-sm text-teal-100 leading-relaxed">
-                            Saya menyatakan bahwa data neraca timbulan, pengumpulan terpilah, pengangkutan ke TPA, serta kegiatan pengolahan <strong>Sampah Sejenis Sampah Rumah Tangga</strong> adalah benar dan sesuai pencatatan lapangan untuk disampaikan kepada <strong>Dinas Lingkungan Hidup Kabupaten Bungo</strong>.
+                            Saya menyatakan bahwa data neraca timbulan, pengumpulan terpilah, kegiatan pengolahan, serta pengangkutan ke TPA <strong>Sampah Sejenis Sampah Rumah Tangga</strong> adalah benar dan sesuai pencatatan lapangan untuk disampaikan kepada <strong>Dinas Lingkungan Hidup Kabupaten Bungo</strong>.
                         </span>
                     </label>
 
@@ -1774,14 +1774,31 @@
             const container = document.getElementById('limbahMasukEntriesContainer');
             if (!container) return;
             const selectedStatus = document.querySelector('input[name="statusPenyerahan"]:checked')?.value || '';
-            const isRequired = !selectedStatus.includes('Sudah Diserahkan');
+            const activityMode = document.querySelector('input[name="lb3ActivityMode"]:checked')?.value || 'masuk_only';
+            // Bagian 3 hanya wajib bila status masih "Disimpan" (dan mode bukan khusus keluar)
+            const isRequired = !selectedStatus.includes('Sudah Diserahkan') && activityMode !== 'keluar_only';
+
+            const bag3Badge = document.getElementById('bagian3StatusBadge');
+            const bag3Card = document.getElementById('bagian3Card');
+            if (bag3Badge) {
+                if (isRequired) {
+                    bag3Badge.textContent = 'WAJIB DIISI';
+                    bag3Badge.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold';
+                } else {
+                    bag3Badge.textContent = 'OPSIONAL (TIDAK WAJIB DIISI SAAT INPUT LIMBAH KELUAR)';
+                    bag3Badge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
+                }
+            }
+            if (bag3Card) {
+                bag3Card.classList.toggle('opacity-85', !isRequired);
+            }
 
             container.innerHTML = limbahMasukEntries.map((item, idx) => {
                 const kgVal = convertBeratToKg(item.berat, item.satuan);
                 return `
                 <div class="p-4 rounded-xl border border-slate-300 bg-slate-50/70 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                        <span class="text-xs font-extrabold uppercase text-emerald-950">📅 Catatan Limbah Masuk TPS #${idx + 1}</span>
+                        <span class="text-xs font-extrabold uppercase text-emerald-950">📅 Catatan Limbah Masuk TPS #${idx + 1} ${isRequired ? '' : '<span class="text-slate-500 font-semibold">(Opsional)</span>'}</span>
                         ${limbahMasukEntries.length > 1 ? `
                             <button type="button" onclick="removeLimbahMasukEntryRow(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold cursor-pointer">
                                 ✕ Hapus Baris
@@ -1901,33 +1918,16 @@
         function setLb3ActivityMode(mode) {
             const radioSimpan = document.querySelector('input[name="statusPenyerahan"][value*="Disimpan"]');
             const radioSerah = document.querySelector('input[name="statusPenyerahan"][value*="Sudah Diserahkan"]');
-            const bag3Card = document.getElementById('bagian3Card');
-            const bag3Badge = document.getElementById('bagian3StatusBadge');
 
             if (mode === 'masuk_only') {
                 if (radioSimpan) radioSimpan.checked = true;
                 togglePenyerahanFields();
-                if (bag3Badge) {
-                    bag3Badge.textContent = 'WAJIB DIISI';
-                    bag3Badge.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold';
-                }
-                if (bag3Card) bag3Card.classList.remove('opacity-75');
             } else if (mode === 'keluar_only') {
                 if (radioSerah) radioSerah.checked = true;
                 togglePenyerahanFields();
-                if (bag3Badge) {
-                    bag3Badge.textContent = 'OPSIONAL (LEWATI JIKA SELURUH STOK SUDAH DICATAT)';
-                    bag3Badge.className = 'px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold';
-                }
-                if (bag3Card) bag3Card.classList.add('opacity-75');
             } else if (mode === 'both') {
                 if (radioSerah) radioSerah.checked = true;
                 togglePenyerahanFields();
-                if (bag3Badge) {
-                    bag3Badge.textContent = 'WAJIB DIISI';
-                    bag3Badge.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold';
-                }
-                if (bag3Card) bag3Card.classList.remove('opacity-75');
             }
             renderLimbahMasukEntries();
         }
@@ -2090,6 +2090,16 @@
             const selectedStatus = document.querySelector('input[name="statusPenyerahan"]:checked')?.value || '';
             const isDiserahkan = selectedStatus.includes('Sudah Diserahkan');
             const wrapper = document.getElementById('penyerahanDetailsWrapper');
+
+            // Sinkronkan mode aktivitas bila pelapor mengklik langsung radio button di Bagian 4
+            const currentMode = document.querySelector('input[name="lb3ActivityMode"]:checked')?.value || 'masuk_only';
+            if (isDiserahkan && currentMode === 'masuk_only') {
+                const rKeluar = document.querySelector('input[name="lb3ActivityMode"][value="keluar_only"]');
+                if (rKeluar) rKeluar.checked = true;
+            } else if (!isDiserahkan && currentMode !== 'masuk_only') {
+                const rMasuk = document.querySelector('input[name="lb3ActivityMode"][value="masuk_only"]');
+                if (rMasuk) rMasuk.checked = true;
+            }
 
             const bag4Fields = ['jenisLimbahDiserahkan', 'tanggalPenyerahan', 'beratDiserahkan', 'nomorFestronik'];
             bag4Fields.forEach(fid => {
@@ -2421,6 +2431,35 @@
             return dateStr;
         }
 
+        function uniqueJoinLines(arr) {
+            const seen = new Set();
+            const out = [];
+            (arr || []).forEach(v => {
+                const s = String(v || '').trim();
+                if (s && s !== '-' && !seen.has(s.toLowerCase())) {
+                    seen.add(s.toLowerCase());
+                    out.push(s);
+                }
+            });
+            return out.length > 0 ? out.join(', ') : '-';
+        }
+
+        function inferJenisFromKodeLb3(kode) {
+            const map = {
+                'B105D': 'Minyak Pelumas Bekas / Oli Bekas',
+                'A102D': 'Aki / Baterai Bekas',
+                'B110D': 'Kain Majun Bekas (Used Rags) & Filter Oli Bekas',
+                'B104D': 'Kemasan Bekas B3 (Drum / Jerigen / Kaleng Bekas B3)',
+                'B107D': 'Limbah Elektronik (Lampu TL, Cartridge Tinta, PCB Bekas)',
+                'A337-1': 'Limbah Klinis Memiliki Karakteristik Infeksius',
+                'A337-2': 'Produk Farmasi Kedaluwarsa',
+                'B409': 'Fly Ash (Abu Terbang) Pembakaran Batubara / Boiler',
+                'B410': 'Bottom Ash (Abu Dasar) Pembakaran Batubara / Boiler',
+                'A108D': 'Limbah Terkontaminasi B3 (Tanah / Serbuk Gergaji Terkontaminasi Oli)'
+            };
+            return map[String(kode || '').trim().toUpperCase()] || '';
+        }
+
         function buildLb3LogbookData(includeCurrentForm = true) {
             const batasHari = parseInt(document.getElementById('lb3_batasSimpanHari')?.value || '90', 10);
             const todayStr = new Date().toISOString().split('T')[0];
@@ -2430,34 +2469,47 @@
 
             (companyServerHistoryCache || []).forEach(rec => {
                 const masukKg = convertBeratToKg(rec.berat_limbah, rec.satuan_berat);
+                let recKode = (rec.kode_limbah || '').trim().toUpperCase();
+                let recJenis = (rec.jenis_limbah || '').trim();
+
+                if ((!recKode || recKode === '-') && rec.kode_limbah_keluar && rec.kode_limbah_keluar !== '-') {
+                    recKode = rec.kode_limbah_keluar.trim().toUpperCase();
+                }
+                if ((!recJenis || recJenis === '-') && rec.jenis_limbah_keluar && rec.jenis_limbah_keluar !== '-') {
+                    recJenis = rec.jenis_limbah_keluar.trim();
+                }
+                if ((!recJenis || recJenis === '-') && recKode && recKode !== '-') {
+                    recJenis = inferJenisFromKodeLb3(recKode) || '-';
+                }
+
                 if (masukKg > 0 && rec.tanggal_dihasilkan && rec.tanggal_dihasilkan !== '-') {
                     inEntries.push({
-                        jenis: rec.jenis_limbah || '-',
-                        kode: (rec.kode_limbah || '').toUpperCase(),
+                        jenis: recJenis || '-',
+                        kode: recKode === '-' ? '' : recKode,
                         tglMasuk: rec.tanggal_dihasilkan,
-                        sumber: rec.sumber_limbah || '-',
+                        sumber: (rec.sumber_limbah && rec.sumber_limbah !== '-') ? rec.sumber_limbah : 'Kegiatan Operasional TPS',
                         masukKg: masukKg,
                         batasHari: batasHari
                     });
                 }
 
                 let keluarKg = parseFloat(rec.jumlah_limbah_keluar_kg) || 0;
-                let jenisKeluar = rec.jenis_limbah_keluar && rec.jenis_limbah_keluar !== '-' ? rec.jenis_limbah_keluar : rec.jenis_limbah;
-                let kodeKeluar = rec.kode_limbah_keluar && rec.kode_limbah_keluar !== '-' ? rec.kode_limbah_keluar : rec.kode_limbah;
+                let jenisKeluar = rec.jenis_limbah_keluar && rec.jenis_limbah_keluar !== '-' ? rec.jenis_limbah_keluar : recJenis;
+                let kodeKeluar = rec.kode_limbah_keluar && rec.kode_limbah_keluar !== '-' ? rec.kode_limbah_keluar : recKode;
 
                 if (keluarKg <= 0 && rec.pihak_lanjutan && typeof rec.pihak_lanjutan === 'object' && rec.pihak_lanjutan.penyerahanDetail) {
                     const pd = rec.pihak_lanjutan.penyerahanDetail;
                     keluarKg = parseFloat(pd.jumlahKeluarKg) || convertBeratToKg(pd.jumlahKeluar, pd.satuanKeluar);
-                    if (pd.jenisDiserahkan) jenisKeluar = pd.jenisDiserahkan;
-                    if (pd.kodeDiserahkan) kodeKeluar = pd.kodeDiserahkan;
+                    if (pd.jenisDiserahkan && pd.jenisDiserahkan !== '-') jenisKeluar = pd.jenisDiserahkan;
+                    if (pd.kodeDiserahkan && pd.kodeDiserahkan !== '-') kodeKeluar = pd.kodeDiserahkan;
                 }
 
                 if (keluarKg > 0 && rec.tanggal_penyerahan && rec.tanggal_penyerahan !== '-') {
                     let tujuanStr = '-';
                     if (Array.isArray(rec.pihak_lanjutan)) {
-                        tujuanStr = rec.pihak_lanjutan.map(p => p.namaBadanUsaha).filter(Boolean).join(', ') || '-';
+                        tujuanStr = uniqueJoinLines(rec.pihak_lanjutan.map(p => p.namaBadanUsaha));
                     } else if (rec.pihak_lanjutan && Array.isArray(rec.pihak_lanjutan.daftarPihak)) {
-                        tujuanStr = rec.pihak_lanjutan.daftarPihak.map(p => p.namaBadanUsaha).filter(Boolean).join(', ') || '-';
+                        tujuanStr = uniqueJoinLines(rec.pihak_lanjutan.daftarPihak.map(p => p.namaBadanUsaha));
                     }
                     outEntries.push({
                         jenis: jenisKeluar || '-',
@@ -2474,11 +2526,13 @@
                 limbahMasukEntries.forEach(item => {
                     const fMasukKg = convertBeratToKg(item.berat, item.satuan);
                     if (fMasukKg > 0 && item.tanggal) {
+                        const k = (item.kode.trim() || '').toUpperCase();
+                        const j = item.jenis.trim() || inferJenisFromKodeLb3(k) || '-';
                         inEntries.push({
-                            jenis: item.jenis.trim() || '-',
-                            kode: (item.kode.trim() || '').toUpperCase(),
+                            jenis: j,
+                            kode: k,
                             tglMasuk: item.tanggal,
-                            sumber: item.sumber.trim() || '-',
+                            sumber: item.sumber.trim() || 'Kegiatan Operasional TPS',
                             masukKg: fMasukKg,
                             batasHari: batasHari
                         });
@@ -2488,14 +2542,14 @@
                 const firstEntry = limbahMasukEntries[0] || {};
                 const statusPenyerahan = document.querySelector('input[name="statusPenyerahan"]:checked')?.value || '';
                 if (statusPenyerahan.includes('Sudah Diserahkan')) {
-                    const outJenis = document.getElementById('jenisLimbahDiserahkan')?.value.trim() || firstEntry.jenis || '-';
                     const outKode = (document.getElementById('kodeLimbahDiserahkan')?.value.trim() || firstEntry.kode || '').toUpperCase();
+                    const outJenis = document.getElementById('jenisLimbahDiserahkan')?.value.trim() || firstEntry.jenis || inferJenisFromKodeLb3(outKode) || '-';
                     const outTgl = document.getElementById('tanggalPenyerahan')?.value || '';
                     const outBerat = document.getElementById('beratDiserahkan')?.value || '';
                     const outSatuan = document.getElementById('satuanBeratDiserahkan')?.value || 'Kg';
                     const outKg = convertBeratToKg(outBerat, outSatuan);
                     const outFestronik = document.getElementById('nomorFestronik')?.value.trim() || '-';
-                    const tujuanNames = Object.values(pihakDocsState).map(p => p.namaBadanUsaha).filter(Boolean).join(', ') || 'Pihak Lanjutan Berizin';
+                    const tujuanNames = uniqueJoinLines(Object.values(pihakDocsState).map(p => p.namaBadanUsaha));
 
                     if (outKg > 0 && outTgl) {
                         outEntries.push({
@@ -2503,7 +2557,7 @@
                             kode: outKode,
                             tglKeluar: outTgl,
                             keluarKg: outKg,
-                            tujuan: tujuanNames,
+                            tujuan: tujuanNames === '-' ? 'Pihak Lanjutan Berizin' : tujuanNames,
                             dokumen: outFestronik
                         });
                     }
@@ -2520,24 +2574,40 @@
                 keluarEvents: []
             }));
 
-            outEntries.forEach(out => {
-                let remainingOut = out.keluarKg;
+            // Fungsi pencocokan jenis & kode limbah B3 agar pengeluaran otomatis memotong stok jenis yang sama
+            const isMatchingLb3Type = (row, out) => {
                 const normOutKode = (out.kode || '').trim().toUpperCase();
                 const normOutJenis = (out.jenis || '').trim().toLowerCase();
+                const normRowKode = (row.kode || '').trim().toUpperCase();
+                const normRowJenis = (row.jenis || '').trim().toLowerCase();
 
+                if (normOutKode && normOutKode !== '-' && normRowKode && normRowKode !== '-' && normOutKode === normRowKode) {
+                    return true;
+                }
+                if (normOutJenis && normOutJenis !== '-' && normRowJenis && normRowJenis !== '-') {
+                    if (normRowJenis === normOutJenis || normRowJenis.includes(normOutJenis) || normOutJenis.includes(normRowJenis)) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+
+            outEntries.forEach(out => {
+                let remainingOut = out.keluarKg;
+
+                // Prioritas 1: Potong FIFO pada baris stok TPS dengan kode/jenis yang sama (tglMasuk <= tglKeluar)
                 for (let i = 0; i < rows.length && remainingOut > 0.0001; i++) {
                     const row = rows[i];
                     if (row.sisaKg <= 0.0001) continue;
-                    if (row.tglMasuk > out.tglKeluar) continue;
+                    if (row.tglMasuk && row.tglMasuk !== '-' && row.tglMasuk > out.tglKeluar) continue;
 
-                    const normRowKode = (row.kode || '').trim().toUpperCase();
-                    const normRowJenis = (row.jenis || '').trim().toLowerCase();
-                    const isSameType = (normOutKode && normRowKode && normOutKode === normRowKode) ||
-                                       (normOutJenis && normRowJenis && (normRowJenis.includes(normOutJenis) || normOutJenis.includes(normRowJenis)));
+                    if (isMatchingLb3Type(row, out)) {
+                        // Lengkapi nama/kode baris masuk apabila sebelumnya tercatat kosong ('-')
+                        if ((!row.jenis || row.jenis === '-') && out.jenis && out.jenis !== '-') row.jenis = out.jenis;
+                        if ((!row.kode || row.kode === '-') && out.kode && out.kode !== '-') row.kode = out.kode;
 
-                    if (isSameType) {
                         const deducted = Math.min(row.sisaKg, remainingOut);
-                        row.sisaKg -= deducted;
+                        row.sisaKg = Math.max(0, row.sisaKg - deducted);
                         remainingOut -= deducted;
                         row.keluarEvents.push({
                             tglKeluar: out.tglKeluar,
@@ -2548,12 +2618,36 @@
                     }
                 }
 
+                // Prioritas 2: Jika masih ada sisa pengeluaran & terdapat baris riwayat tanpa label jenis ('-') pada tanggal <= tglKeluar
                 if (remainingOut > 0.0001) {
+                    for (let i = 0; i < rows.length && remainingOut > 0.0001; i++) {
+                        const row = rows[i];
+                        if (row.sisaKg <= 0.0001) continue;
+                        if (row.tglMasuk && row.tglMasuk !== '-' && row.tglMasuk > out.tglKeluar) continue;
+
+                        if (!row.jenis || row.jenis === '-') {
+                            row.jenis = out.jenis || '-';
+                            row.kode = out.kode || '';
+                            const deducted = Math.min(row.sisaKg, remainingOut);
+                            row.sisaKg = Math.max(0, row.sisaKg - deducted);
+                            remainingOut -= deducted;
+                            row.keluarEvents.push({
+                                tglKeluar: out.tglKeluar,
+                                keluarKg: deducted,
+                                tujuan: out.tujuan,
+                                dokumen: out.dokumen
+                            });
+                        }
+                    }
+                }
+
+                // Jika sisa pengeluaran benar-benar melebihi total stok TPS yang tercatat
+                if (remainingOut > 0.01) {
                     rows.push({
                         jenis: out.jenis,
                         kode: out.kode,
                         tglMasuk: '-',
-                        sumber: '-',
+                        sumber: 'Stok Awal Sebelum Pencatatan Sistem',
                         masukKg: 0,
                         maksSimpan: '-',
                         sisaKg: 0,
@@ -2764,9 +2858,10 @@
                 const tanggalTerbitIzin = document.getElementById('tanggalTerbitIzin').value || '-';
 
                 const validMasukRows = limbahMasukEntries.filter(it => (parseFloat(it.berat) || 0) > 0 && it.tanggal);
+                // Jika pelapor hanya menginput limbah keluar (Bagian 3 tidak diisi), jangan buat baris limbah masuk baru bernilai 0
                 const rowsToSave = validMasukRows.length > 0
                     ? validMasukRows
-                    : [{ kode: '-', jenis: '-', sumber: '-', tanggal: '-', berat: 0, satuan: 'Kg' }];
+                    : [{ kode: '-', jenis: '-', sumber: '-', tanggal: '-', berat: 0, satuan: '-' }];
 
                 const firstRow = rowsToSave[0];
                 const jenisLimbahDiserahkan = isDiserahkan ? (document.getElementById('jenisLimbahDiserahkan').value.trim() || firstRow.jenis) : '-';
@@ -2855,7 +2950,7 @@
                         sumber_limbah: mRow.sumber || '-',
                         tanggal_dihasilkan: mRow.tanggal || '-',
                         berat_limbah: parseFloat(mRow.berat) || 0,
-                        satuan_berat: mRow.satuan || 'Kg',
+                        satuan_berat: mRow.satuan || '-',
                         status_penyerahan: (isDiserahkan && rowIsLast) ? statusPenyerahan : 'Disimpan di TPS Limbah B3 (Belum Diserahkan)',
                         tanggal_penyerahan: (isDiserahkan && rowIsLast) ? tanggalPenyerahan : '-',
                         nomor_festronik: (isDiserahkan && rowIsLast) ? nomorFestronik : '-',
@@ -2893,10 +2988,11 @@
                     }
                 }
 
-                sessionSavedBatchCount += rowsToSave.length;
+                sessionSavedBatchCount += validMasukRows.length > 0 ? validMasukRows.length : 1;
                 const badgeEl = document.getElementById('sessionBatchCounterBadge');
                 if (badgeEl) badgeEl.textContent = `📦 Catatan Tersimpan Sesi Ini: ${sessionSavedBatchCount} entri`;
 
+                const totalMasukSessionKg = validMasukRows.reduce((acc, r) => acc + convertBeratToKg(r.berat, r.satuan), 0);
                 const receiptRecord = {
                     type: 'lb3',
                     regNo: baseRegNo,
@@ -2908,12 +3004,12 @@
                     alamatUsaha,
                     nomorIzin,
                     tanggalTerbitIzin,
-                    kodeLimbah: rowsToSave.map(r => r.kode).filter(Boolean).join(', ') || '-',
-                    jenisLimbah: rowsToSave.map(r => r.jenis).filter(Boolean).join(', ') || '-',
-                    sumberLimbah: rowsToSave.map(r => r.sumber).filter(Boolean).join(', ') || '-',
-                    tanggalDihasilkan: rowsToSave.map(r => r.tanggal).filter(Boolean).join(', ') || '-',
-                    beratLimbah: rowsToSave.reduce((acc, r) => acc + convertBeratToKg(r.berat, r.satuan), 0),
-                    satuanBerat: 'Kg (Akumulasi Input)',
+                    kodeLimbah: validMasukRows.length > 0 ? validMasukRows.map(r => r.kode).filter(Boolean).join(', ') : kodeLimbahDiserahkan,
+                    jenisLimbah: validMasukRows.length > 0 ? validMasukRows.map(r => r.jenis).filter(Boolean).join(', ') : jenisLimbahDiserahkan,
+                    sumberLimbah: validMasukRows.length > 0 ? validMasukRows.map(r => r.sumber).filter(Boolean).join(', ') : 'Pengeluaran Stok TPS',
+                    tanggalDihasilkan: validMasukRows.length > 0 ? validMasukRows.map(r => r.tanggal).filter(Boolean).join(', ') : '-',
+                    beratLimbah: totalMasukSessionKg,
+                    satuanBerat: totalMasukSessionKg > 0 ? 'Kg (Akumulasi Input)' : '-',
                     statusPenyerahan,
                     jenisLimbahDiserahkan,
                     kodeLimbahDiserahkan,
@@ -2934,12 +3030,12 @@
                 if (keepCompanyIdentity) {
                     const last = rowsToSave[rowsToSave.length - 1] || {};
                     limbahMasukEntries = [{
-                        kode: last.kode || '',
-                        jenis: last.jenis || '',
-                        sumber: last.sumber || '',
+                        kode: last.kode === '-' ? '' : (last.kode || ''),
+                        jenis: last.jenis === '-' ? '' : (last.jenis || ''),
+                        sumber: last.sumber === '-' ? '' : (last.sumber || ''),
                         tanggal: '',
                         berat: '',
-                        satuan: last.satuan || 'Kg'
+                        satuan: last.satuan === '-' ? 'Kg' : (last.satuan || 'Kg')
                     }];
                     renderLimbahMasukEntries();
                     renderTpsStoredQuickChips();
@@ -3114,7 +3210,7 @@
             document.getElementById('recStatusPenyerahan').textContent = data.statusPenyerahan || '-';
             document.getElementById('recMasukTpsDetail').textContent = data.beratLimbah > 0
                 ? `${data.beratLimbah} ${data.satuanBerat} (Tgl Masuk: ${formatIndoShortDate(data.tanggalDihasilkan)}, Sumber: ${data.sumberLimbah})`
-                : 'Tidak ada input limbah masuk baru pada transaksi ini';
+                : 'Tidak ada input limbah masuk baru (Pengeluaran dari stok TPS yang tersimpan)';
 
             if (data.statusPenyerahan && data.statusPenyerahan.includes('Sudah Diserahkan')) {
                 festRow.classList.remove('hidden');
@@ -3297,7 +3393,7 @@
                     <td class="py-3 px-4 text-xs">
                         ${item.type === 'sampah'
                             ? `<span class="font-semibold text-teal-800">Sampah SSRT (${escapeHtml(item.periodeSemester || '')} ${escapeHtml(String(item.tahun || ''))})</span>`
-                            : `<span class="font-semibold text-slate-800">${escapeHtml(item.jenisLimbah || '-')}</span><span class="block text-slate-500">${item.beratLimbah || 0} ${escapeHtml(item.satuanBerat || '')}</span>`
+                            : `<span class="font-semibold text-slate-800">${escapeHtml(item.jenisLimbah || '-')}</span><span class="block text-slate-500">${item.beratLimbah > 0 ? (item.beratLimbah + ' ' + escapeHtml(item.satuanBerat || '')) : ('Keluar: ' + (item.beratDiserahkan || 0) + ' ' + escapeHtml(item.satuanBeratDiserahkan || 'Kg'))}</span>`
                         }
                     </td>
                     <td class="py-3 px-4 text-xs">${escapeHtml(item.statusPenyerahan || item.statusNeraca || '-')}</td>
@@ -3474,6 +3570,7 @@
                 const jmlKeluar = parseFloat(r.jumlah_limbah_keluar) || parseFloat(pd.jumlahKeluar) || 0;
                 const satKeluar = r.satuan_limbah_keluar && r.satuan_limbah_keluar !== '-' ? r.satuan_limbah_keluar : (pd.satuanKeluar || 'Kg');
                 const kgKeluar = parseFloat(r.jumlah_limbah_keluar_kg) || parseFloat(pd.jumlahKeluarKg) || 0;
+                const masukBerat = parseFloat(r.berat_limbah) || 0;
 
                 return `
                     <tr class="hover:bg-slate-50 text-xs">
@@ -3486,8 +3583,11 @@
                             <span class="text-slate-500">${escapeHtml(r.nama_pengisi || '-')} (${escapeHtml(r.jabatan || '-')})</span>
                         </td>
                         <td class="py-3 px-4">
-                            <span class="font-semibold text-slate-800 block">${escapeHtml(r.jenis_limbah || '-')} (${escapeHtml(r.kode_limbah || '-')})</span>
-                            <span class="text-slate-500">Masuk: ${r.berat_limbah || 0} ${escapeHtml(r.satuan_berat || '')} (${escapeHtml(r.tanggal_dihasilkan || '-')})</span>
+                            ${masukBerat > 0
+                                ? `<span class="font-semibold text-slate-800 block">${escapeHtml(r.jenis_limbah || '-')} (${escapeHtml(r.kode_limbah || '-')})</span>
+                                   <span class="text-slate-500">Masuk: ${masukBerat} ${escapeHtml(r.satuan_berat || '')} (${escapeHtml(r.tanggal_dihasilkan || '-')})</span>`
+                                : `<span class="text-slate-400 italic">Tidak ada input masuk baru</span>`
+                            }
                         </td>
                         <td class="py-3 px-4">
                             ${jmlKeluar > 0
