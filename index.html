@@ -6,8 +6,6 @@
     <title>Pelaporan Limbah B3 & Pengelolaan Sampah Binaan DLH Kabupaten Bungo</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS SDK (Database & Storage Cloud) -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- SheetJS (XLSX) untuk ekspor file Excel multi-sheet per Nama Perusahaan -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -171,7 +169,7 @@
                 </div>
             </div>
 
-            <!-- Status / Tanggal Sistem & Tombol Koneksi Supabase -->
+            <!-- Status / Tanggal Sistem & Tombol Koneksi Google Sheets -->
             <div class="flex flex-col items-center md:items-end gap-1.5 shrink-0">
                 <div class="flex items-center gap-3 bg-emerald-950/60 border border-emerald-700/60 px-4 py-2 rounded-xl text-xs">
                     <span id="connDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
@@ -182,7 +180,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button type="button" onclick="openQuickSupabaseModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-white text-[11px] font-semibold transition-all cursor-pointer">
-                        <span>🔑 Atur Koneksi Supabase</span>
+                        <span>🔑 Atur Google Sheets</span>
                     </button>
                     <button type="button" onclick="testSupabaseConnection()" id="testConnBtn" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-semibold transition-all cursor-pointer">
                         <span>🔌 Tes Koneksi</span>
@@ -310,7 +308,7 @@
                     </div>
                 </div>
 
-                <!-- PEMILIH TAHAPAN PELAPORAN (PENYIMPANAN PER TANGGAL vs PELAPORAN PENGIRIMAN AKHIR) -->
+                <!-- PEMILIH TAHAPAN PELAPORAN -->
                 <div class="bg-emerald-950 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-emerald-800 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
@@ -348,7 +346,7 @@
                     </div>
                 </div>
 
-                <!-- BAGIAN 3: RINCIAN DATA LIMBAH B3 DIHASILKAN (MULTI-TANGGAL / PENAMBAHAN OTOMATIS) -->
+                <!-- BAGIAN 3: RINCIAN DATA LIMBAH B3 DIHASILKAN -->
                 <div id="bagian3Card" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden transition-all">
                     <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-3">
@@ -370,7 +368,6 @@
                     </div>
 
                     <div class="p-6 space-y-5">
-                        <!-- Referensi Cepat Lampiran IX PP 22/2021 -->
                         <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
                             <label for="presetLimbahSelect" class="block text-xs font-bold text-emerald-950 mb-1.5">
                                 📋 Referensi Cepat Lampiran IX PP No. 22 Tahun 2021 (Isi Otomatis Kode, Jenis &amp; Sumber pada Baris Terakhir)
@@ -391,10 +388,8 @@
                             </select>
                         </div>
 
-                        <!-- Container Baris Input Multi-Tanggal Dihasilkan -->
                         <div id="limbahMasukEntriesContainer" class="space-y-4"></div>
 
-                        <!-- Ringkasan Total Input Sesi Bagian 3 -->
                         <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-slate-100 border border-slate-300 text-xs">
                             <span class="font-bold text-slate-700">Total Limbah B3 Masuk TPS yang Sedang Diinput (<span id="masukRowCountLabel">1</span> tanggal dihasilkan):</span>
                             <span id="totalMasukBatchKgDisplay" class="font-extrabold text-emerald-900 text-sm">0.00 Kg</span>
@@ -413,7 +408,6 @@
                     </div>
 
                     <div class="p-6 space-y-5">
-                        <!-- Pilihan Radio Status Penyerahan -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/40 cursor-pointer transition-all">
                                 <input type="radio" name="statusPenyerahan" value="Disimpan di TPS Limbah B3 (Belum Diserahkan)" checked onchange="togglePenyerahanFields()" class="mt-1 w-4 h-4 text-amber-600">
@@ -432,14 +426,12 @@
                             </label>
                         </div>
 
-                        <!-- Detail Penyerahan & Pihak Lanjutan -->
                         <div id="penyerahanDetailsWrapper" class="hidden space-y-5 pt-4 border-t border-slate-200">
                             <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-4">
                                 <h3 class="text-xs sm:text-sm font-extrabold text-emerald-950 uppercase tracking-wide">
                                     Rincian Pengeluaran / Penyerahan Limbah B3 ke Pihak Lain
                                 </h3>
 
-                                <!-- Pilihan Cepat Jenis Limbah B3 & Kode Otomatis untuk Penyerahan -->
                                 <div class="p-3 rounded-xl bg-white border border-emerald-300 space-y-2">
                                     <label for="presetLimbahDiserahkanSelect" class="block text-xs font-bold text-emerald-950">
                                         📋 Pilih Jenis Limbah B3 Diserahkan (Klik Chip Stok TPS di Bawah atau Pilih Daftar Jenis)
@@ -518,7 +510,6 @@
                                 </div>
                             </div>
 
-                            <!-- Pilihan Kategori Pihak Lanjutan -->
                             <div class="space-y-3">
                                 <label class="block text-sm font-bold text-slate-800">
                                     Pilih Kategori Pihak Lanjutan yang Terlibat (Dapat memilih lebih dari 1) <span class="text-rose-600">*</span>
@@ -547,7 +538,6 @@
                                 </div>
                             </div>
 
-                            <!-- Container Kartu Input Nama Badan Usaha & Dokumen Legalitas -->
                             <div id="pihakLanjutanCardsContainer" class="space-y-4">
                                 <div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-500">
                                     Belum ada kategori pihak lanjutan yang dicentang. Silakan centang minimal 1 kategori pihak lanjutan di atas.
@@ -706,7 +696,7 @@
                     </div>
                 </div>
 
-                <!-- PERNYATAAN & TOMBOL AKSI (SIMPAN STOK BERKALA ATAU LAPORAN PENGIRIMAN AKHIR) -->
+                <!-- PERNYATAAN & TOMBOL AKSI -->
                 <div class="bg-emerald-950 text-white rounded-2xl p-6 shadow-md space-y-4">
                     <label class="flex items-start gap-3 cursor-pointer">
                         <input type="checkbox" id="pernyataanCheck" required class="mt-1 w-4 h-4 rounded text-amber-500 focus:ring-amber-400">
@@ -1256,7 +1246,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="openQuickSupabaseModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer">
-                            ⚙️ Pengaturan Server Supabase
+                            ⚙️ Pengaturan Google Sheets
                         </button>
                         <button type="button" id="adminLogoutBtn" onclick="lockAdminPanel()" class="hidden px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
                             🔒 Kunci Akses Admin
@@ -1282,7 +1272,7 @@
                 <div id="adminDashboardContent" class="hidden p-6 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50/70 border border-emerald-200 p-4 rounded-xl">
                         <div class="text-xs text-emerald-900">
-                            <span class="font-bold">✅ Mode Petugas DLH Aktif:</span> Tabel target Supabase: <code id="activeTableBadge" class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-emerald-300">laporan_limbah_b3</code>
+                            <span class="font-bold">✅ Mode Petugas DLH Aktif:</span> Penyimpanan target: <code id="activeTableBadge" class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-emerald-300">Google Spreadsheets</code>
                         </div>
                         <div class="flex flex-wrap items-center gap-2.5">
                             <button type="button" onclick="loadReportsFromSupabase()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-sm transition-all cursor-pointer">
@@ -1297,11 +1287,11 @@
                         </div>
                     </div>
 
-                    <!-- Banner Info Koneksi Jaringan / Error Tabel Supabase -->
+                    <!-- Banner Info Koneksi Jaringan -->
                     <div id="networkFallbackNotice" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5">
-                        <p class="font-extrabold">⚠️ Keterangan Sinkronisasi Tabel Supabase (<span id="noticeTableName">laporan_limbah_b3</span>)</p>
+                        <p class="font-extrabold">⚠️ Keterangan Sinkronisasi (<span id="noticeTableName">Google Spreadsheets</span>)</p>
                         <p id="networkFallbackDetailText" class="leading-relaxed">
-                            Browser memblokir permintaan jaringan eksternal atau kebijakan RLS / nama kolom tabel Supabase belum sesuai. Data sementara dari perangkat ini tetap ditampilkan di bawah.
+                            Tidak dapat menjangkau Google Apps Script. Data sementara dari perangkat ini tetap ditampilkan di bawah.
                         </p>
                     </div>
 
@@ -1353,39 +1343,31 @@
 
     </main>
 
-    <!-- ==================== MODAL PENGATURAN KONEKSI SUPABASE ==================== -->
+    <!-- ==================== MODAL PENGATURAN KONEKSI GOOGLE SPREADSHEETS ==================== -->
     <div id="supabaseSetupModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
         <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
             <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
-                <span class="text-sm font-extrabold">🔑 Pengaturan Koneksi Database &amp; Storage Supabase</span>
+                <span class="text-sm font-extrabold">🔑 Pengaturan Koneksi Google Spreadsheets (Apps Script)</span>
                 <button type="button" onclick="closeQuickSupabaseModal()" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">Tutup</button>
             </div>
             <div class="p-6 space-y-4 text-xs">
                 <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 space-y-1">
                     <p class="font-bold">Petunjuk Singkat Pengisian:</p>
-                    <p>1. Buka Dasbor Supabase Anda → <strong>Project Settings (ikon gerigi) → API / Data API</strong>.</p>
-                    <p>2. Salin <strong>Project URL</strong> dan kunci <strong><code>anon</code> <code>public</code></strong>, lalu tempel di bawah ini.</p>
-                    <p>3. Pastikan nama tabel sama persis dengan yang ada di <strong>Table Editor</strong> Supabase (misalnya: <code>laporan_limbah_b3</code>).</p>
+                    <p>1. Buka Google Spreadsheet Anda → menu <strong>Extensions → Apps Script</strong>, tempel kode dari <code>panduan_google_sheets.md</code>.</p>
+                    <p>2. Klik <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</p>
+                    <p>3. Salin <strong>URL Web App</strong> yang berakhiran <code>/exec</code> lalu tempelkan di bawah ini.</p>
                 </div>
 
                 <div class="space-y-3">
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">1. Supabase Project URL</label>
-                        <input type="text" id="modal_supabaseUrl" placeholder="https://imvhmmntunuvfuetzeks.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">2. Supabase Anon / Public Key</label>
-                        <textarea id="modal_supabaseKey" rows="3" placeholder="Tempel kunci anon public yang diawali eyJhbGciOiJIUzI1NiIs..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-xs"></textarea>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">3. Nama Tabel Limbah B3 di Supabase</label>
-                        <input type="text" id="modal_supabaseTable" placeholder="laporan_limbah_b3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs">
+                        <label class="block font-bold text-slate-700 mb-1">URL Web App Google Apps Script</label>
+                        <input type="text" id="modal_gsheetUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs">
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
                     <button type="button" onclick="resetSupabaseConfigToDefault()" class="text-rose-600 hover:underline font-bold cursor-pointer">
-                        Reset ke Pengaturan Awal
+                        Hapus URL Tersimpan
                     </button>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="closeQuickSupabaseModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer">
@@ -1623,44 +1605,31 @@
 
     <script>
         // =========================================================================
-        // 1. KONFIGURASI SUPABASE & STATE GLOBAL
+        // 1. KONFIGURASI GOOGLE SPREADSHEETS (APPS SCRIPT WEB APP) & STATE GLOBAL
         // =========================================================================
-        const DEFAULT_SUPABASE_URL = 'https://imvhmmntunuvfuetzeks.supabase.co';
-        const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltdmhtbW50dW51dmZ1ZXR6ZWtzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MDk1OTQsImV4cCI6MjA1ODM4NTU5NH0.5vX_k6V9-nB3m-q0xH2vK_T_wZ-t9h3kR7Q5_e6Y8wA';
-        const DEFAULT_SUPABASE_TABLE = 'laporan_limbah_b3';
-        const FALLBACK_SUPABASE_TABLE = 'pengelolaan_Limbah_B3';
+        const DEFAULT_GSHEET_WEB_APP_URL = '';
+        let GSHEET_WEB_APP_URL = localStorage.getItem('dlh_gsheet_url') || DEFAULT_GSHEET_WEB_APP_URL;
 
-        let SUPABASE_URL = localStorage.getItem('dlh_supabase_url') || DEFAULT_SUPABASE_URL;
-        let SUPABASE_ANON_KEY = localStorage.getItem('dlh_supabase_key') || DEFAULT_SUPABASE_ANON_KEY;
-        let SUPABASE_TABLE = localStorage.getItem('dlh_supabase_table') || DEFAULT_SUPABASE_TABLE;
-
-        const SUPABASE_SAMPAH_TABLE = 'laporan_sampah_ssrt';
-        const SUPABASE_BUCKET = 'bukti-limbah-b3';
+        const SUPABASE_TABLE = 'laporan_limbah_b3';
         const ADMIN_DLH_PIN = 'DLHBUNGO2026';
 
-        let supabaseClient = null;
         function initSupabaseClient() {
-            try {
-                if (window.supabase && SUPABASE_URL && SUPABASE_URL.startsWith('http')) {
-                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-                } else {
-                    supabaseClient = null;
-                }
-            } catch (e) {
-                console.warn('Supabase init warning:', e);
-                supabaseClient = null;
-            }
             const badge = document.getElementById('activeTableBadge');
-            if (badge) badge.textContent = SUPABASE_TABLE;
+            if (badge) badge.textContent = GSHEET_WEB_APP_URL ? 'Google Spreadsheets (Terhubung)' : 'Google Spreadsheets (Belum Diatur)';
+            const lbl = document.getElementById('connStatusLabel');
+            const dot = document.getElementById('connDot');
+            if (lbl && GSHEET_WEB_APP_URL) {
+                lbl.textContent = 'Google Sheets • Siap Kirim';
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            }
         }
         initSupabaseClient();
 
         function openQuickSupabaseModal() {
             const modal = document.getElementById('supabaseSetupModal');
             if (!modal) return;
-            document.getElementById('modal_supabaseUrl').value = SUPABASE_URL;
-            document.getElementById('modal_supabaseKey').value = SUPABASE_ANON_KEY;
-            document.getElementById('modal_supabaseTable').value = SUPABASE_TABLE;
+            const inp = document.getElementById('modal_gsheetUrl');
+            if (inp) inp.value = GSHEET_WEB_APP_URL;
             modal.classList.remove('hidden');
         }
 
@@ -1670,19 +1639,13 @@
         }
 
         function saveSupabaseConfigFromModal() {
-            const u = document.getElementById('modal_supabaseUrl').value.trim();
-            const k = document.getElementById('modal_supabaseKey').value.trim();
-            const t = document.getElementById('modal_supabaseTable').value.trim() || DEFAULT_SUPABASE_TABLE;
-            if (!u.startsWith('http') || !k) {
-                showToast('Harap isi Project URL (https://...) dan Anon Key yang valid.', 'error');
+            const u = (document.getElementById('modal_gsheetUrl')?.value || '').trim();
+            if (!u.startsWith('https://script.google.com/')) {
+                showToast('Harap isi URL Web App Google Apps Script yang valid (diawali https://script.google.com/...).', 'error');
                 return;
             }
-            SUPABASE_URL = u;
-            SUPABASE_ANON_KEY = k;
-            SUPABASE_TABLE = t;
-            localStorage.setItem('dlh_supabase_url', u);
-            localStorage.setItem('dlh_supabase_key', k);
-            localStorage.setItem('dlh_supabase_table', t);
+            GSHEET_WEB_APP_URL = u;
+            localStorage.setItem('dlh_gsheet_url', u);
             initSupabaseClient();
             closeQuickSupabaseModal();
             testSupabaseConnection();
@@ -1690,29 +1653,40 @@
         }
 
         function resetSupabaseConfigToDefault() {
-            localStorage.removeItem('dlh_supabase_url');
-            localStorage.removeItem('dlh_supabase_key');
-            localStorage.removeItem('dlh_supabase_table');
-            SUPABASE_URL = DEFAULT_SUPABASE_URL;
-            SUPABASE_ANON_KEY = DEFAULT_SUPABASE_ANON_KEY;
-            SUPABASE_TABLE = DEFAULT_SUPABASE_TABLE;
-            const uEl = document.getElementById('modal_supabaseUrl');
-            const kEl = document.getElementById('modal_supabaseKey');
-            const tEl = document.getElementById('modal_supabaseTable');
-            if (uEl) uEl.value = SUPABASE_URL;
-            if (kEl) kEl.value = SUPABASE_ANON_KEY;
-            if (tEl) tEl.value = SUPABASE_TABLE;
+            localStorage.removeItem('dlh_gsheet_url');
+            GSHEET_WEB_APP_URL = '';
+            const inp = document.getElementById('modal_gsheetUrl');
+            if (inp) inp.value = '';
             initSupabaseClient();
-            showToast('Kredensial & nama tabel Supabase dikembalikan ke default (laporan_limbah_b3).', 'info');
+            showToast('URL Google Spreadsheets telah dikosongkan.', 'info');
+        }
+
+        async function gsheetFetchRows(sheetType = 'lb3', namaUsaha = '') {
+            if (!GSHEET_WEB_APP_URL) throw new Error('URL Google Spreadsheets belum diatur.');
+            const params = new URLSearchParams({ action: 'list', sheet: sheetType });
+            if (namaUsaha) params.set('nama_usaha', namaUsaha);
+            const res = await fetch(`${GSHEET_WEB_APP_URL}?${params.toString()}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            if (!json.ok) throw new Error(json.error || 'Gagal membaca Google Spreadsheets');
+            return json.data || [];
+        }
+
+        async function gsheetAppendRow(sheetType, recordObj) {
+            if (!GSHEET_WEB_APP_URL) return { ok: false, error: 'URL Google Spreadsheets belum diatur.' };
+            const res = await fetch(GSHEET_WEB_APP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ sheetType, data: recordObj })
+            });
+            const json = await res.json();
+            return json;
         }
 
         function formatFriendlyNetworkError(err) {
             const msg = String(err?.message || err || '');
-            if (msg.includes('Invalid API key') || msg.includes('JWT')) {
-                return 'Anon Public Key Supabase tidak valid / kedaluwarsa. Klik "Atur Koneksi Supabase" di pojok kanan atas untuk menempelkan Anon Key dari Project Settings -> API.';
-            }
             if (msg.includes('NetworkError') || msg.includes('Failed to fetch') || msg.includes('fetch')) {
-                return 'Tidak dapat menjangkau server Supabase (kemungkinan diblokir sandbox pratinjau, internet terputus, atau proyek Supabase sedang di-Pause).';
+                return 'Tidak dapat menjangkau Google Apps Script. Pastikan deployment Web App disetel ke "Who has access: Anyone" dan koneksi internet aktif.';
             }
             return msg;
         }
@@ -1775,7 +1749,6 @@
             if (!container) return;
             const selectedStatus = document.querySelector('input[name="statusPenyerahan"]:checked')?.value || '';
             const activityMode = document.querySelector('input[name="lb3ActivityMode"]:checked')?.value || 'masuk_only';
-            // Bagian 3 hanya wajib bila status masih "Disimpan" (dan mode bukan khusus keluar)
             const isRequired = !selectedStatus.includes('Sudah Diserahkan') && activityMode !== 'keluar_only';
 
             const bag3Badge = document.getElementById('bagian3StatusBadge');
@@ -1951,10 +1924,10 @@
                 localList.forEach(item => { if (item.namaUsaha) namesSet.add(item.namaUsaha.trim()); });
             } catch (e) {}
 
-            if (supabaseClient) {
+            if (GSHEET_WEB_APP_URL) {
                 try {
-                    const { data } = await supabaseClient.from(SUPABASE_TABLE).select('nama_usaha').limit(200);
-                    (data || []).forEach(r => { if (r.nama_usaha) namesSet.add(r.nama_usaha.trim()); });
+                    const rows = await gsheetFetchRows('lb3');
+                    rows.forEach(r => { if (r.nama_usaha) namesSet.add(String(r.nama_usaha).trim()); });
                 } catch (e) {}
             }
 
@@ -2031,31 +2004,24 @@
             const btn = document.getElementById('testConnBtn');
             const dot = document.getElementById('connDot');
             const lbl = document.getElementById('connStatusLabel');
-            if (!supabaseClient) {
-                showToast('Konfigurasi Supabase tidak tersedia.', 'error');
+            if (!GSHEET_WEB_APP_URL) {
+                showToast('Tempelkan URL Web App Google Apps Script terlebih dahulu.', 'error');
+                openQuickSupabaseModal();
                 return;
             }
             const orig = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = '<span>⏳ Menguji...</span>';
             try {
-                const { error } = await supabaseClient.from(SUPABASE_TABLE).select('id').limit(1);
-                if (error) {
-                    const fb = await supabaseClient.from(FALLBACK_SUPABASE_TABLE).select('id').limit(1);
-                    if (!fb.error) {
-                        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-                        if (lbl) lbl.textContent = `Terhubung (${FALLBACK_SUPABASE_TABLE})`;
-                        showToast(`⚠️ Terhubung ke Supabase via tabel cadangan "${FALLBACK_SUPABASE_TABLE}".`, 'info');
-                        return;
-                    }
-                    throw error;
-                }
+                const res = await fetch(`${GSHEET_WEB_APP_URL}?action=ping`);
+                const json = await res.json();
+                if (!json.ok) throw new Error(json.error || 'Respons tidak valid');
                 if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-                if (lbl) lbl.textContent = `Terhubung • ${SUPABASE_TABLE}`;
-                showToast(`✅ Terhubung ke Supabase & tabel "${SUPABASE_TABLE}" siap menerima data!`, 'success');
+                if (lbl) lbl.textContent = 'Terhubung • Google Sheets';
+                showToast('✅ Terhubung ke Google Spreadsheets! Siap menyimpan & membaca laporan.', 'success');
             } catch (err) {
                 if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
-                if (lbl) lbl.textContent = 'Belum Terhubung (Klik Atur Koneksi)';
+                if (lbl) lbl.textContent = 'Belum Terhubung (Klik Atur Google Sheets)';
                 showToast(`❌ ${formatFriendlyNetworkError(err)}`, 'error');
             } finally {
                 btn.disabled = false;
@@ -2064,23 +2030,8 @@
         }
 
         async function uploadFileToSupabaseStorage(fileObj, storagePath) {
-            if (!supabaseClient || !fileObj) return null;
-            try {
-                const { error } = await supabaseClient.storage
-                    .from(SUPABASE_BUCKET)
-                    .upload(storagePath, fileObj, { upsert: true });
-                if (error) {
-                    console.warn('Storage upload warning:', error.message);
-                    return null;
-                }
-                const { data: pubData } = supabaseClient.storage
-                    .from(SUPABASE_BUCKET)
-                    .getPublicUrl(storagePath);
-                return pubData?.publicUrl || null;
-            } catch (err) {
-                console.warn('Upload exception:', err);
-                return null;
-            }
+            // Penyimpanan Google Spreadsheets tidak mengunggah binary langsung ke Storage bucket.
+            return null;
         }
 
         // =========================================================================
@@ -2091,7 +2042,6 @@
             const isDiserahkan = selectedStatus.includes('Sudah Diserahkan');
             const wrapper = document.getElementById('penyerahanDetailsWrapper');
 
-            // Sinkronkan mode aktivitas bila pelapor mengklik langsung radio button di Bagian 4
             const currentMode = document.querySelector('input[name="lb3ActivityMode"]:checked')?.value || 'masuk_only';
             if (isDiserahkan && currentMode === 'masuk_only') {
                 const rKeluar = document.querySelector('input[name="lb3ActivityMode"][value="keluar_only"]');
@@ -2574,7 +2524,6 @@
                 keluarEvents: []
             }));
 
-            // Fungsi pencocokan jenis & kode limbah B3 agar pengeluaran otomatis memotong stok jenis yang sama
             const isMatchingLb3Type = (row, out) => {
                 const normOutKode = (out.kode || '').trim().toUpperCase();
                 const normOutJenis = (out.jenis || '').trim().toLowerCase();
@@ -2595,14 +2544,12 @@
             outEntries.forEach(out => {
                 let remainingOut = out.keluarKg;
 
-                // Prioritas 1: Potong FIFO pada baris stok TPS dengan kode/jenis yang sama (tglMasuk <= tglKeluar)
                 for (let i = 0; i < rows.length && remainingOut > 0.0001; i++) {
                     const row = rows[i];
                     if (row.sisaKg <= 0.0001) continue;
                     if (row.tglMasuk && row.tglMasuk !== '-' && row.tglMasuk > out.tglKeluar) continue;
 
                     if (isMatchingLb3Type(row, out)) {
-                        // Lengkapi nama/kode baris masuk apabila sebelumnya tercatat kosong ('-')
                         if ((!row.jenis || row.jenis === '-') && out.jenis && out.jenis !== '-') row.jenis = out.jenis;
                         if ((!row.kode || row.kode === '-') && out.kode && out.kode !== '-') row.kode = out.kode;
 
@@ -2618,7 +2565,6 @@
                     }
                 }
 
-                // Prioritas 2: Jika masih ada sisa pengeluaran & terdapat baris riwayat tanpa label jenis ('-') pada tanggal <= tglKeluar
                 if (remainingOut > 0.0001) {
                     for (let i = 0; i < rows.length && remainingOut > 0.0001; i++) {
                         const row = rows[i];
@@ -2641,7 +2587,6 @@
                     }
                 }
 
-                // Jika sisa pengeluaran benar-benar melebihi total stok TPS yang tercatat
                 if (remainingOut > 0.01) {
                     rows.push({
                         jenis: out.jenis,
@@ -2767,19 +2712,14 @@
                 if (!silent) showToast('Isi Nama Perusahaan / Usaha pada Bagian 1 terlebih dahulu.', 'error');
                 return;
             }
-            if (!supabaseClient) {
-                if (!silent) showToast('Koneksi Supabase tidak tersedia.', 'error');
+            if (!GSHEET_WEB_APP_URL) {
+                if (!silent) showToast('Atur URL Google Spreadsheets terlebih dahulu di pojok kanan atas.', 'error');
                 return;
             }
             try {
-                if (!silent) showToast('⏳ Menarik riwayat logbook perusahaan...', 'info');
-                const { data, error } = await supabaseClient
-                    .from(SUPABASE_TABLE)
-                    .select('*')
-                    .ilike('nama_usaha', namaUsaha)
-                    .order('created_at', { ascending: true });
-                if (error) throw error;
-                companyServerHistoryCache = data || [];
+                if (!silent) showToast('⏳ Menarik riwayat logbook dari Google Spreadsheets...', 'info');
+                const data = await gsheetFetchRows('lb3', namaUsaha);
+                companyServerHistoryCache = (data || []).reverse();
                 renderTpsStoredQuickChips();
                 recalculateLb3Neraca();
                 if (!silent) showToast(`✅ Ditemukan ${companyServerHistoryCache.length} riwayat logbook untuk ${namaUsaha}.`, 'success');
@@ -2789,18 +2729,8 @@
         }
 
         // =========================================================================
-        // 5. PENGIRIMAN FORMULIR LIMBAH B3 KE SUPABASE (BERTAHAP & KESELURUHAN)
+        // 5. PENGIRIMAN FORMULIR LIMBAH B3 KE GOOGLE SPREADSHEETS
         // =========================================================================
-        async function insertPayloadToSupabaseTable(tableName, fullPayload, basePayload) {
-            let res1 = await supabaseClient.from(tableName).insert([fullPayload]);
-            if (!res1.error) return { ok: true, table: tableName };
-
-            let res2 = await supabaseClient.from(tableName).insert([basePayload]);
-            if (!res2.error) return { ok: true, table: tableName };
-
-            return { ok: false, error: res2.error || res1.error };
-        }
-
         async function handleSaveAndAddMore(event) {
             event.preventDefault();
             const form = document.getElementById('limbahForm');
@@ -2858,7 +2788,6 @@
                 const tanggalTerbitIzin = document.getElementById('tanggalTerbitIzin').value || '-';
 
                 const validMasukRows = limbahMasukEntries.filter(it => (parseFloat(it.berat) || 0) > 0 && it.tanggal);
-                // Jika pelapor hanya menginput limbah keluar (Bagian 3 tidak diisi), jangan buat baris limbah masuk baru bernilai 0
                 const rowsToSave = validMasukRows.length > 0
                     ? validMasukRows
                     : [{ kode: '-', jenis: '-', sumber: '-', tanggal: '-', berat: 0, satuan: '-' }];
@@ -2912,7 +2841,7 @@
                 });
 
                 let allSynced = true;
-                let syncedTableName = SUPABASE_TABLE;
+                let syncedTableName = 'Google Spreadsheets (laporan_limbah_b3)';
                 let syncErrorDetail = '';
 
                 for (let rIdx = 0; rIdx < rowsToSave.length; rIdx++) {
@@ -2935,7 +2864,7 @@
                         logbookRows: logbookSnapshot.rows
                     };
 
-                    const baseDbPayload = {
+                    const extendedDbPayload = {
                         reg_no: rowRegNo,
                         waktu_pelaporan: waktuPelaporan,
                         nama_usaha: namaUsaha,
@@ -2956,11 +2885,7 @@
                         nomor_festronik: (isDiserahkan && rowIsLast) ? nomorFestronik : '-',
                         pihak_lanjutan: pihakMetadataPayload,
                         keterangan_foto: keteranganFoto,
-                        foto_url: fotoPublicUrl || ''
-                    };
-
-                    const extendedDbPayload = {
-                        ...baseDbPayload,
+                        foto_url: fotoPublicUrl || '',
                         jenis_limbah_keluar: (isDiserahkan && rowIsLast) ? jenisLimbahDiserahkan : '-',
                         kode_limbah_keluar: (isDiserahkan && rowIsLast) ? kodeLimbahDiserahkan : '-',
                         jumlah_limbah_keluar: (isDiserahkan && rowIsLast) ? beratDiserahkan : 0,
@@ -2970,14 +2895,12 @@
 
                     companyServerHistoryCache.push(extendedDbPayload);
 
-                    if (supabaseClient) {
+                    if (GSHEET_WEB_APP_URL) {
                         try {
-                            const mainTry = await insertPayloadToSupabaseTable(SUPABASE_TABLE, extendedDbPayload, baseDbPayload);
-                            if (mainTry.ok) {
-                                syncedTableName = mainTry.table;
-                            } else {
+                            const gsRes = await gsheetAppendRow('lb3', extendedDbPayload);
+                            if (!gsRes.ok) {
                                 allSynced = false;
-                                syncErrorDetail = mainTry.error?.message || 'Gagal insert ke ' + SUPABASE_TABLE;
+                                syncErrorDetail = gsRes.error || 'Gagal menyimpan ke Google Spreadsheets';
                             }
                         } catch (netErr) {
                             allSynced = false;
@@ -2985,6 +2908,7 @@
                         }
                     } else {
                         allSynced = false;
+                        syncErrorDetail = 'URL Google Spreadsheets belum diatur.';
                     }
                 }
 
@@ -3041,13 +2965,13 @@
                     renderTpsStoredQuickChips();
                     recalculateLb3Neraca();
                     showToast(allSynced
-                        ? `✅ ${rowsToSave.length} catatan penyimpanan otomatis tersimpan ke stok TPS & Supabase! Silakan lanjutkan tanggal berikutnya atau kirim laporan keseluruhan.`
+                        ? `✅ ${rowsToSave.length} catatan penyimpanan otomatis tersimpan ke stok TPS & Google Spreadsheets! Silakan lanjutkan tanggal berikutnya atau kirim laporan keseluruhan.`
                         : `⚠️ Tersimpan lokal (${rowsToSave.length} entri), namun sinkronisasi server bermasalah: ${syncErrorDetail}`, allSynced ? 'success' : 'error');
                 } else {
                     if (allSynced) {
-                        showToast(`✅ Laporan Keseluruhan Limbah B3 berhasil tersimpan ke tabel "${syncedTableName}" di Supabase!`, 'success');
+                        showToast(`✅ Laporan Keseluruhan Limbah B3 berhasil tersimpan ke "${syncedTableName}"!`, 'success');
                     } else {
-                        showToast(`⚠️ Tanda terima tersimpan lokal, namun gagal masuk ke "${SUPABASE_TABLE}": ${syncErrorDetail}`, 'error');
+                        showToast(`⚠️ Tanda terima tersimpan lokal, namun gagal masuk ke Google Spreadsheets: ${syncErrorDetail}`, 'error');
                     }
                     if (openModalAfter) openReceiptModal(receiptRecord);
                 }
@@ -3440,7 +3364,7 @@
         }
 
         async function loadReportsFromSupabase() {
-            if (!supabaseClient || !isAdminAuthenticated) return;
+            if (!isAdminAuthenticated) return;
             const tbody = document.getElementById('reportsTableBody');
             const sampahTbody = document.getElementById('sampahAdminTableBody');
             const fallbackNotice = document.getElementById('networkFallbackNotice');
@@ -3448,36 +3372,17 @@
             const noticeTbl = document.getElementById('noticeTableName');
 
             if (fallbackNotice) fallbackNotice.classList.add('hidden');
-            if (noticeTbl) noticeTbl.textContent = SUPABASE_TABLE;
-            if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-500">⏳ Memuat data dari tabel "${escapeHtml(SUPABASE_TABLE)}" di Supabase...</td></tr>`;
+            if (noticeTbl) noticeTbl.textContent = 'Google Spreadsheets';
+            if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-500">⏳ Memuat data dari Google Spreadsheets...</td></tr>`;
 
             try {
-                let { data, error } = await supabaseClient
-                    .from(SUPABASE_TABLE)
-                    .select('*')
-                    .order('created_at', { ascending: false });
-
-                if (error && SUPABASE_TABLE !== FALLBACK_SUPABASE_TABLE) {
-                    const fb = await supabaseClient
-                        .from(FALLBACK_SUPABASE_TABLE)
-                        .select('*')
-                        .order('created_at', { ascending: false });
-                    if (!fb.error) {
-                        data = fb.data;
-                        error = null;
-                        if (fallbackNotice && noticeDetail) {
-                            noticeDetail.textContent = `Tabel "${SUPABASE_TABLE}" belum dapat dibaca, sehingga data diambil dari tabel cadangan "${FALLBACK_SUPABASE_TABLE}".`;
-                            fallbackNotice.classList.remove('hidden');
-                        }
-                    }
-                }
-                if (error) throw error;
+                const data = await gsheetFetchRows('lb3');
                 cachedServerReports = data || [];
                 renderAdminLb3Table();
             } catch (err) {
                 if (fallbackNotice) fallbackNotice.classList.remove('hidden');
                 if (noticeDetail) {
-                    noticeDetail.textContent = `Gagal membaca tabel "${SUPABASE_TABLE}": ${formatFriendlyNetworkError(err)}. Pastikan tabel "${SUPABASE_TABLE}" sudah dibuat di schema public Supabase dan memiliki Policy SELECT & INSERT untuk role anon.`;
+                    noticeDetail.textContent = `Gagal membaca Google Spreadsheets: ${formatFriendlyNetworkError(err)}.`;
                 }
                 let localFallback = [];
                 try {
@@ -3521,16 +3426,9 @@
             }
 
             try {
-                const { data: sData, error: sErr } = await supabaseClient
-                    .from(SUPABASE_SAMPAH_TABLE)
-                    .select('*')
-                    .order('created_at', { ascending: false });
-                if (!sErr) {
-                    cachedServerSampahReports = sData || [];
-                    renderAdminSampahTable();
-                } else {
-                    throw sErr;
-                }
+                const sData = await gsheetFetchRows('sampah');
+                cachedServerSampahReports = sData || [];
+                renderAdminSampahTable();
             } catch (e) {
                 let localSampah = [];
                 try {
@@ -3560,7 +3458,7 @@
             const tbody = document.getElementById('reportsTableBody');
             if (!tbody) return;
             if (cachedServerReports.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">Belum ada data laporan masuk di tabel "${escapeHtml(SUPABASE_TABLE)}".</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">Belum ada data laporan masuk di Google Spreadsheets.</td></tr>`;
                 return;
             }
             tbody.innerHTML = cachedServerReports.map((r, idx) => {
@@ -4154,9 +4052,9 @@
                 }
 
                 let dbSynced = false;
-                if (supabaseClient) {
+                if (GSHEET_WEB_APP_URL) {
                     try {
-                        const { error } = await supabaseClient.from(SUPABASE_SAMPAH_TABLE).insert([{
+                        const gsRes = await gsheetAppendRow('sampah', {
                             reg_no: regNo,
                             waktu_pelaporan: waktuPelaporan,
                             nama_usaha: namaUsaha,
@@ -4177,8 +4075,8 @@
                             geotag_coords: geotagCoords,
                             keterangan_foto: keteranganFoto,
                             foto_url: fotoUrl || ''
-                        }]);
-                        if (!error) dbSynced = true;
+                        });
+                        if (gsRes.ok) dbSynced = true;
                     } catch (e) {}
                 }
 
@@ -4205,7 +4103,7 @@
 
                 saveLocalReceipt(recData);
                 showToast(dbSynced
-                    ? '✅ Laporan Pengelolaan Sampah SSRT berhasil dikirim ke Supabase!'
+                    ? '✅ Laporan Pengelolaan Sampah SSRT berhasil dikirim ke Google Spreadsheets!'
                     : '✅ Tanda terima Sampah SSRT disimpan di perangkat.', 'success');
                 openReceiptModal(recData);
             } catch (err) {
